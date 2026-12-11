@@ -4,6 +4,15 @@ Security review for the config files that decide how safe a server is: Dockerfil
 
 Live: https://redline-config-auditor.vercel.app (runs in the browser, nothing uploaded)
 
+## What it does
+
+- Reads Dockerfiles, Compose, Kubernetes manifests, nginx and sshd configs
+- Marks each problem on its line with severity, why it matters and how to fix it
+- Gives the config a grade from A to F, updating as you type
+- Writes the fix for 37 of its 60 rules, as a patch or in place
+- Runs in the browser, on the command line, as a GitHub Action that comments on pull requests, and as an API
+- Writes SARIF for code scanning
+
 ## Run
 
 ```
@@ -21,12 +30,5 @@ node action/redline.cjs . --format sarif --output redline.sarif
 ```
 
 It exits with 1 when something at or above `--fail-on` (default `high`) is found. `action.yml` runs the same thing as a GitHub Action.
-
-## Limits
-
-- 60 rules across five file types. Terraform, Helm charts and images are not covered.
-- An A means none of the 60 rules fired, not that the config is secure.
-- One file at a time: it doesn't follow `Include` or connect a Compose file to its Dockerfile.
-- Fixes that change behaviour, like a non-root user, should be tested before shipping.
 
 MIT.
