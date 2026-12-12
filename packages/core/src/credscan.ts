@@ -12,10 +12,13 @@ export function entropy(s: string): number {
   return h;
 }
 
-/** Keeps the first four characters so a person can recognise the key, hides the rest. */
-export function mask(value: string): string {
-  if (value.length <= 8) return "*".repeat(value.length);
-  return value.slice(0, 4) + "*".repeat(Math.min(12, value.length - 4));
+/** Credential kinds whose first characters are a public prefix (AKIA, ghp_, AIza…), safe to show. */
+const PREFIXED = new Set(["AWS access key", "GitHub token", "Stripe key", "Google API key", "Slack token", "npm token", "JSON web token"]);
+
+/** Shows the public prefix of a known key so a person can recognise it. Anything else shows only its length. */
+export function mask(value: string, kind = ""): string {
+  if (PREFIXED.has(kind) && value.length > 8) return value.slice(0, 4) + "*".repeat(Math.min(12, value.length - 4));
+  return "*".repeat(Math.min(12, Math.max(4, value.length)));
 }
 
 const SIGNATURES: { kind: string; re: RegExp; severity: Severity }[] = [
@@ -47,11 +50,12 @@ export function scanSecrets(text: string): SecretHit[] {
     const k = `${line}:${value}`;
     if (seen.has(k)) return;
     seen.add(k);
-    out.push({ line, kind, severity, value, masked: mask(value) });
+    out.push({ line, kind, severity, value, masked: mask(value, kind) });
   };
   const lines = text.split(/\r?\n/);
-  lines.forEach((raw, i) => {
+  lines.forEach((full, i) => {
     const line = i + 1;
+    const raw = full.length > 10_000 ? full.slice(0, 10_000) : full; // minified blobs: look at the start only
     for (const s of SIGNATURES) for (const m of raw.matchAll(s.re)) push(line, s.kind, s.severity, m[0]);
     for (const m of raw.matchAll(URI)) if (!PLACEHOLDER.test(m[1])) push(line, "Password in a connection string", "high", m[1]);
     if (PEM.test(raw)) {
@@ -68,12 +72,27 @@ export function scanSecrets(text: string): SecretHit[] {
   return out;
 }
 
+const wordy = /[A-Za-z0-9_]/;
+const escapeRe = (l: string) => l.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Replaces `value` in `s`. A short value is only replaced as a whole token, so a one-letter password cannot mangle the text. */
+export function replaceValue(s: string, value: string, to: string): string {
+  if (!value) return s;
+  if (value.includes("\n")) return s.replace(new RegExp(value.split("\n").map(escapeRe).join("\\r?\\n"), "g"), () => to);
+  if (value.length >= 6) return s.split(value).join(to);
+  let out = "";
+  let at = 0;
+  for (let i = s.indexOf(value); i >= 0; i = s.indexOf(value, at)) {
+    const ok = !wordy.test(s[i - 1] ?? " ") && !wordy.test(s[i + value.length] ?? " ");
+    out += s.slice(at, i) + (ok ? to : value);
+    at = i + value.length;
+  }
+  return out + s.slice(at);
+}
+
 /** Replaces every secret in `text` by its masked form, so the text can be shared. */
 export function redact(text: string, hits: SecretHit[] = scanSecrets(text)): string {
   let out = text;
-  for (const h of [...hits].sort((a, b) => b.value.length - a.value.length)) {
-    if (!h.value) continue;
-    out = out.split(h.value).join(h.kind === "Private key" ? "[private key removed]" : h.masked);
-  }
+  for (const h of [...hits].sort((x, y) => y.value.length - x.value.length)) out = replaceValue(out, h.value, h.kind === "Private key" ? "[private key removed]" : h.masked);
   return out;
 }

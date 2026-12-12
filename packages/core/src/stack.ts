@@ -3,7 +3,7 @@ import { audit, detect, stackGrade } from "./audit";
 import { SECRET_KEY, looksLiteral } from "./compose";
 import { commandOf, envOf, escalates, openStore, rbacRules, sensitive, storeOf, STORE_NAME, type RbacRule, type Store } from "./more";
 import { parseNginx, walk, type Directive } from "./nginx";
-import { applyPolicy, EMPTY_POLICY, type Policy } from "./policy";
+import { applyPolicy, EMPTY_POLICY, fileMatches, type Policy } from "./policy";
 import { parseSshd } from "./sshd";
 import { SEVERITY_RANK, type FileReport, type Finding, type Kind, type Severity } from "./types";
 import { get, isMap, isScalar, isSeq, pairOf, scalar, truthy, Yaml } from "./yamlkit";
@@ -106,7 +106,7 @@ function composeModel(f: StackFile, y: Yaml, out: Svc[]) {
       const caps = get(s, "cap_add");
       if (isSeq(caps)) for (const c of caps.items) if (isScalar(c) && DANGEROUS_CAPS.test(String(c.value).replace(/^CAP_/, ""))) cap = y.line(c as Node);
       let secret: Svc["secret"];
-      for (const [k, v] of env) if (SECRET_KEY.test(k) && !/_FILE$/i.test(k) && looksLiteral(v)) secret = { key: k, line: y.lines.findIndex((l) => l.includes(k)) + 1 || y.line(svc) };
+      for (const [k, v] of env) if (SECRET_KEY.test(k) && !/_FILE$/i.test(k) && looksLiteral(v)) secret = { key: k, line: envLine(y, s, k) ?? (y.lines.findIndex((l) => l.includes(k)) + 1 || y.line(svc)) };
       const priv = pairOf(s, "privileged");
       out.push({
         id: `compose:${f.name}:${name}`, file: f.name, line: y.line(svc), name, ns: "", from: "compose", image, store,
@@ -232,7 +232,9 @@ function nginxModel(f: StackFile, entries: Entry[]) {
       for (const real of upstreams.get(h) ?? [h]) if (real) targets.push({ host: real, line: c.line });
     });
     if (!targets.length) return;
-    for (const l of listens.length ? listens : [{ args: ["80"], line: d.line } as Directive]) {
+    // One entry per server: the TLS listener when there is one, so 80 and 443 are not two chains.
+    const all = listens.length ? listens : [{ args: ["80"], line: d.line } as Directive];
+    for (const l of [all.find((x) => x.args.includes("ssl")) ?? all[0]]) {
       const addr = l.args.find((a) => /^(\[?[\d.:a-f]*\]?:)?\d+$/i.test(a)) ?? "80";
       const local = /^(127\.0\.0\.1|\[?::1\]?|localhost):/.test(addr);
       if (local) continue;
@@ -240,6 +242,14 @@ function nginxModel(f: StackFile, entries: Entry[]) {
       entries.push({ id: `nginx:${f.name}:${port}:${d.line}`, file: f.name, line: l.line, label: `nginx:${port}`, port, tls: tls && (l.args.includes("ssl") || port === "443"), limited, targets, kind: "nginx" });
     }
   });
+}
+
+/** The line of one environment entry inside this service, not the first line of the file that mentions the name. */
+function envLine(y: { line: (n: Node) => number }, s: unknown, key: string): number | undefined {
+  const env = get(s, "environment");
+  if (isMap(env)) for (const it of env.items as Pair<Node, Node>[]) if (String(scalar(it.key)) === key) return y.line(it.key);
+  if (isSeq(env)) for (const it of env.items) if (isScalar(it) && String(it.value).split("=")[0] === key) return y.line(it as Node);
+  return undefined;
 }
 
 function sshModel(f: StackFile): Ssh {
@@ -434,7 +444,7 @@ export function analyzeStack(files: StackFile[], opts: { reports?: FileReport[];
 
   // A chain can be accepted like any finding: `ignore: [{ rule: CH-HOST }]` or `disable: [CH-DATA]`.
   const tag = (c: Chain) => c.id.split(":")[0];
-  const hidden = (c: Chain) => policy.disable.includes(tag(c)) || policy.ignore.some((i) => i.rule === tag(c) && (!policy.requireReason || i.reason));
+  const hidden = (c: Chain) => policy.disable.includes(tag(c)) || policy.ignore.some((i) => i.rule === tag(c) && (!i.file || c.hops.some((h) => fileMatches(i.file, h.file))) && (!policy.requireReason || i.reason));
   chains.splice(0, chains.length, ...chains.filter((c) => !hidden(c)));
   const { cut, broken } = minimalCut(chains, reports);
   const all: Finding[] = [...reports.flatMap((r) => r.findings), ...chains.map((c) => ({ rule: c.id, severity: c.severity, line: 0, message: c.title }))];

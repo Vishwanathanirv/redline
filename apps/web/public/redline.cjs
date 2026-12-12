@@ -7951,9 +7951,10 @@ function entropy(s) {
   for (const v of n.values()) h -= v / s.length * Math.log2(v / s.length);
   return h;
 }
-function mask(value) {
-  if (value.length <= 8) return "*".repeat(value.length);
-  return value.slice(0, 4) + "*".repeat(Math.min(12, value.length - 4));
+var PREFIXED = /* @__PURE__ */ new Set(["AWS access key", "GitHub token", "Stripe key", "Google API key", "Slack token", "npm token", "JSON web token"]);
+function mask(value, kind = "") {
+  if (PREFIXED.has(kind) && value.length > 8) return value.slice(0, 4) + "*".repeat(Math.min(12, value.length - 4));
+  return "*".repeat(Math.min(12, Math.max(4, value.length)));
 }
 var SIGNATURES = [
   { kind: "AWS access key", re: /\b(?:AKIA|ASIA|AGPA|AIDA|AROA)[0-9A-Z]{16}\b/g, severity: "critical" },
@@ -7976,11 +7977,12 @@ function scanSecrets(text2) {
     const k = `${line}:${value}`;
     if (seen.has(k)) return;
     seen.add(k);
-    out.push({ line, kind, severity, value, masked: mask(value) });
+    out.push({ line, kind, severity, value, masked: mask(value, kind) });
   };
   const lines = text2.split(/\r?\n/);
-  lines.forEach((raw, i) => {
+  lines.forEach((full, i) => {
     const line = i + 1;
+    const raw = full.length > 1e4 ? full.slice(0, 1e4) : full;
     for (const s of SIGNATURES) for (const m of raw.matchAll(s.re)) push(line, s.kind, s.severity, m[0]);
     for (const m of raw.matchAll(URI)) if (!PLACEHOLDER.test(m[1])) push(line, "Password in a connection string", "high", m[1]);
     if (PEM.test(raw)) {
@@ -7995,6 +7997,21 @@ function scanSecrets(text2) {
     }
   });
   return out;
+}
+var wordy = /[A-Za-z0-9_]/;
+var escapeRe = (l) => l.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function replaceValue(s, value, to) {
+  if (!value) return s;
+  if (value.includes("\n")) return s.replace(new RegExp(value.split("\n").map(escapeRe).join("\\r?\\n"), "g"), () => to);
+  if (value.length >= 6) return s.split(value).join(to);
+  let out = "";
+  let at = 0;
+  for (let i = s.indexOf(value); i >= 0; i = s.indexOf(value, at)) {
+    const ok = !wordy.test(s[i - 1] ?? " ") && !wordy.test(s[i + value.length] ?? " ");
+    out += s.slice(at, i) + (ok ? to : value);
+    at = i + value.length;
+  }
+  return out + s.slice(at);
 }
 
 // ../core/src/nginx.ts
@@ -8817,7 +8834,7 @@ ${r.refs.map((x) => `- [${x.label}](${x.url})`).join("\n")}` },
 var import_yaml2 = __toESM(require_dist(), 1);
 var EMPTY_POLICY = { disable: [], ignore: [], severity: {}, requireReason: false };
 var SEVS = /* @__PURE__ */ new Set(["low", "medium", "high", "critical"]);
-var ID = /^(?:[A-Z]{2,5}\d{3}|CH-[A-Z]+)$/;
+var ID = /^(?:[A-Z][A-Z0-9]{1,4}\d{3}|CH-[A-Z]+)$/;
 function parsePolicy(text2) {
   const policy = { disable: [], ignore: [], severity: {}, requireReason: false };
   const errors = [];
@@ -8864,8 +8881,23 @@ function inlineIgnores(text2) {
   const out = [];
   const lines = text2.split(/\r?\n/);
   lines.forEach((raw, i) => {
-    const m = raw.match(/(?:#|\/\/)\s*redline-ignore(-file)?\b\s*:?\s*([A-Za-z0-9,\s-]*?)\s*(?:reason\s*=\s*"([^"]*)")?\s*$/i);
-    if (!m) return;
+    if (raw.length > 2e3) return;
+    const at = raw.search(/(?:#|\/\/)[ \t]*redline-ignore/i);
+    if (at < 0) return;
+    const head = /^(?:#|\/\/)[ \t]*redline-ignore(-file)?(?![A-Za-z0-9_-])/i.exec(raw.slice(at));
+    if (!head) return;
+    let rest = raw.slice(at + head[0].length);
+    let reason;
+    const r = rest.search(/reason[ \t]*=/i);
+    if (r >= 0) {
+      const q = /^reason[ \t]*=[ \t]*"([^"]*)"[ \t]*$/i.exec(rest.slice(r));
+      if (!q) return;
+      reason = q[1];
+      rest = rest.slice(0, r);
+    }
+    rest = rest.replace(/^[ \t]*:?/, "");
+    if (!/^[A-Za-z0-9,\- \t]*$/.test(rest)) return;
+    const m = [raw, head[1], rest, reason];
     const ids = (m[2] ?? "").split(/[\s,]+/).filter((x) => ID.test(x.toUpperCase())).map((x) => x.toUpperCase());
     const standalone = /^\s*(#|\/\/)/.test(raw);
     let target = i + 1;
@@ -8881,8 +8913,12 @@ var fileMatches = (pattern, name) => {
   if (!pattern) return true;
   const n = name.replace(/\\/g, "/");
   if (!pattern.includes("*")) return n === pattern || n.endsWith("/" + pattern);
-  const re = new RegExp("^(?:.*/)?" + pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "<<any>>").replace(/\*/g, "[^/]*").replace(/<<any>>/g, ".*") + "$");
-  return re.test(n);
+  const body = pattern.replace(/[.+?^${}()|[\]\\]/g, (c2) => "\\" + c2).replace(/\*\*/g, "<<any>>").replace(/\*/g, "[^/]*").replace(/<<any>>/g, ".*");
+  try {
+    return new RegExp("^(?:.*/)?" + body + "$").test(n);
+  } catch {
+    return false;
+  }
 };
 function applyPolicy(report, text2, policy = EMPTY_POLICY) {
   const inline = inlineIgnores(text2);
@@ -8943,7 +8979,7 @@ function composeModel(f, y, out) {
         for (const c2 of caps.items) if ((0, import_yaml.isScalar)(c2) && DANGEROUS_CAPS3.test(String(c2.value).replace(/^CAP_/, ""))) cap = y.line(c2);
       }
       let secret;
-      for (const [k, v] of env) if (SECRET_KEY.test(k) && !/_FILE$/i.test(k) && looksLiteral(v)) secret = { key: k, line: y.lines.findIndex((l) => l.includes(k)) + 1 || y.line(svc) };
+      for (const [k, v] of env) if (SECRET_KEY.test(k) && !/_FILE$/i.test(k) && looksLiteral(v)) secret = { key: k, line: envLine(y, s, k) ?? (y.lines.findIndex((l) => l.includes(k)) + 1 || y.line(svc)) };
       const priv = pairOf(s, "privileged");
       out.push({
         id: `compose:${f.name}:${name}`,
@@ -9101,7 +9137,8 @@ function nginxModel(f, entries) {
       for (const real of upstreams.get(h) ?? [h]) if (real) targets.push({ host: real, line: c2.line });
     });
     if (!targets.length) return;
-    for (const l of listens.length ? listens : [{ args: ["80"], line: d.line }]) {
+    const all = listens.length ? listens : [{ args: ["80"], line: d.line }];
+    for (const l of [all.find((x) => x.args.includes("ssl")) ?? all[0]]) {
       const addr = l.args.find((a) => /^(\[?[\d.:a-f]*\]?:)?\d+$/i.test(a)) ?? "80";
       const local = /^(127\.0\.0\.1|\[?::1\]?|localhost):/.test(addr);
       if (local) continue;
@@ -9109,6 +9146,16 @@ function nginxModel(f, entries) {
       entries.push({ id: `nginx:${f.name}:${port}:${d.line}`, file: f.name, line: l.line, label: `nginx:${port}`, port, tls: tls && (l.args.includes("ssl") || port === "443"), limited, targets, kind: "nginx" });
     }
   });
+}
+function envLine(y, s, key2) {
+  const env = get(s, "environment");
+  if ((0, import_yaml.isMap)(env)) {
+    for (const it of env.items) if (String(scalar(it.key)) === key2) return y.line(it.key);
+  }
+  if ((0, import_yaml.isSeq)(env)) {
+    for (const it of env.items) if ((0, import_yaml.isScalar)(it) && String(it.value).split("=")[0] === key2) return y.line(it);
+  }
+  return void 0;
 }
 function sshModel(f) {
   const all = parseSshd(f.text).filter((l) => !l.match);
@@ -9305,7 +9352,7 @@ function analyzeStack(files, opts = {}) {
     }
   }
   const tag = (c2) => c2.id.split(":")[0];
-  const hidden = (c2) => policy.disable.includes(tag(c2)) || policy.ignore.some((i) => i.rule === tag(c2) && (!policy.requireReason || i.reason));
+  const hidden = (c2) => policy.disable.includes(tag(c2)) || policy.ignore.some((i) => i.rule === tag(c2) && (!i.file || c2.hops.some((h) => fileMatches(i.file, h.file))) && (!policy.requireReason || i.reason));
   chains.splice(0, chains.length, ...chains.filter((c2) => !hidden(c2)));
   const { cut, broken } = minimalCut(chains, reports);
   const all = [...reports.flatMap((r) => r.findings), ...chains.map((c2) => ({ rule: c2.id, severity: c2.severity, line: 0, message: c2.title }))];
@@ -9375,7 +9422,7 @@ function makeScrub(files) {
   const masked = new Map(hits.map((h) => [h.value, h.kind === "Private key" ? "[private key removed]" : h.masked]));
   return (s) => {
     let out = s;
-    for (const v of values) out = out.split(v).join(masked.get(v));
+    for (const v of values) out = replaceValue(out, v, masked.get(v));
     return out;
   };
 }
@@ -9436,7 +9483,8 @@ function sarifFor(stack, files, version = "1.0.0") {
       properties: { severity: c2.severity }
     });
   }
-  return JSON.parse(scrub(JSON.stringify(sarif)));
+  const walk2 = (v) => typeof v === "string" ? scrub(v) : Array.isArray(v) ? v.map(walk2) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk2(x)])) : v;
+  return walk2(sarif);
 }
 
 // src/cli.ts

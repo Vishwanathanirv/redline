@@ -1,5 +1,5 @@
 import { RULE } from "./audit";
-import { scanSecrets, type SecretHit } from "./credscan";
+import { replaceValue, scanSecrets, type SecretHit } from "./credscan";
 import type { StackFile, StackReport } from "./stack";
 import { toSarif } from "./sarif";
 import { verifyCommands } from "./verify";
@@ -13,7 +13,7 @@ export function makeScrub(files: StackFile[]): (s: string) => string {
   const masked = new Map(hits.map((h) => [h.value, h.kind === "Private key" ? "[private key removed]" : h.masked]));
   return (s) => {
     let out = s;
-    for (const v of values) out = out.split(v).join(masked.get(v)!);
+    for (const v of values) out = replaceValue(out, v, masked.get(v)!);
     return out;
   };
 }
@@ -78,7 +78,9 @@ export function sarifFor(stack: StackReport, files: StackFile[], version = "1.0.
       properties: { severity: c.severity },
     });
   }
-  return JSON.parse(scrub(JSON.stringify(sarif))) as typeof sarif;
+  // Scrub the string values, not the JSON text: a short secret must not rewrite keys or escapes.
+  const walk = (v: unknown): unknown => (typeof v === "string" ? scrub(v) : Array.isArray(v) ? v.map(walk) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) : v);
+  return walk(sarif) as typeof sarif;
 }
 
 /** One cell of a CSV, safe for a spreadsheet: a value that starts like a formula is made plain text. */

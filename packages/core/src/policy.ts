@@ -17,7 +17,7 @@ export type Policy = {
 
 export const EMPTY_POLICY: Policy = { disable: [], ignore: [], severity: {}, requireReason: false };
 const SEVS = new Set(["low", "medium", "high", "critical"]);
-const ID = /^(?:[A-Z]{2,5}\d{3}|CH-[A-Z]+)$/;
+const ID = /^(?:[A-Z][A-Z0-9]{1,4}\d{3}|CH-[A-Z]+)$/;
 
 /** Reads a \`.redline.yaml\`. Anything unclear is reported, never guessed at. */
 export function parsePolicy(text: string): { policy: Policy; errors: string[] } {
@@ -90,8 +90,24 @@ export function inlineIgnores(text: string): Ignore[] {
   const out: Ignore[] = [];
   const lines = text.split(/\r?\n/);
   lines.forEach((raw, i) => {
-    const m = raw.match(/(?:#|\/\/)\s*redline-ignore(-file)?\b\s*:?\s*([A-Za-z0-9,\s-]*?)\s*(?:reason\s*=\s*"([^"]*)")?\s*$/i);
-    if (!m) return;
+    // Linear: find the marker, then split what follows with plain string operations.
+    if (raw.length > 2000) return;
+    const at = raw.search(/(?:#|\/\/)[ \t]*redline-ignore/i);
+    if (at < 0) return;
+    const head = /^(?:#|\/\/)[ \t]*redline-ignore(-file)?(?![A-Za-z0-9_-])/i.exec(raw.slice(at));
+    if (!head) return;
+    let rest = raw.slice(at + head[0].length);
+    let reason: string | undefined;
+    const r = rest.search(/reason[ \t]*=/i);
+    if (r >= 0) {
+      const q = /^reason[ \t]*=[ \t]*"([^"]*)"[ \t]*$/i.exec(rest.slice(r));
+      if (!q) return;
+      reason = q[1];
+      rest = rest.slice(0, r);
+    }
+    rest = rest.replace(/^[ \t]*:?/, "");
+    if (!/^[A-Za-z0-9,\- \t]*$/.test(rest)) return;
+    const m = [raw, head[1], rest, reason];
     const ids = (m[2] ?? "").split(/[\s,]+/).filter((x) => ID.test(x.toUpperCase())).map((x) => x.toUpperCase());
     const standalone = /^\s*(#|\/\/)/.test(raw);
     let target = i + 1;
@@ -104,12 +120,20 @@ export function inlineIgnores(text: string): Ignore[] {
   return out;
 }
 
-const fileMatches = (pattern: string | undefined, name: string) => {
+export const fileMatches = (pattern: string | undefined, name: string) => {
   if (!pattern) return true;
   const n = name.replace(/\\/g, "/");
   if (!pattern.includes("*")) return n === pattern || n.endsWith("/" + pattern);
-  const re = new RegExp("^(?:.*/)?" + pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "<<any>>").replace(/\*/g, "[^/]*").replace(/<<any>>/g, ".*") + "$");
-  return re.test(n);
+  const body = pattern
+    .replace(/[.+?^${}()|[\]\\]/g, (c) => "\\" + c)
+    .replace(/\*\*/g, "<<any>>")
+    .replace(/\*/g, "[^/]*")
+    .replace(/<<any>>/g, ".*");
+  try {
+    return new RegExp("^(?:.*/)?" + body + "$").test(n);
+  } catch {
+    return false;
+  }
 };
 
 /** Applies the policy and inline ignores to one file's report: hidden findings are listed, not lost. */

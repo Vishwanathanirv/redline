@@ -316,3 +316,55 @@ describe("stack score", () => {
     expect(analyzeStack(fixed).score).toBeGreaterThan(before.score);
   });
 });
+
+describe("review fixes", () => {
+  it("reads a hostile ignore line in linear time", () => {
+    const t0 = performance.now();
+    inlineIgnores("# redline-ignore" + " ".repeat(5000) + "!\n# redline-ignore" + " ".repeat(1500) + "!\n");
+    expect(performance.now() - t0).toBeLessThan(500);
+  });
+
+  it("still reads normal ignore lines", () => {
+    const r = inlineIgnores('# redline-ignore: K8S014, DF002 reason="legacy"\nimage: x\n');
+    expect([...(r[0].rules as Set<string>)].sort()).toEqual(["DF002", "K8S014"]);
+    expect(r[0].reason).toBe("legacy");
+  });
+
+  it("does not let a one-letter password rewrite the report or the SARIF", () => {
+    const files: StackFile[] = [{ name: "docker-compose.yml", text: "services:\n  db:\n    image: postgres:16\n    environment:\n      - DATABASE_URL=postgres://app:a@db:5432/app\n" }];
+    const stack = analyzeStack(files);
+    const sarif = sarifFor(stack, files);
+    expect(sarif.runs[0].results.every((r: { ruleId: string }) => /^RL-/.test(r.ruleId) || /^[A-Z]+\d+$/.test(r.ruleId))).toBe(true);
+    expect(JSON.stringify(sarif)).toContain('"ruleId"');
+    expect(toMarkdown(stack, files)).toContain("Redline");
+  });
+
+  it("masks a private key in a CRLF file", () => {
+    const text = "services:\n  a:\n    image: x:1\n    environment:\n      NOTE: |\n        -----BEGIN PRIVATE KEY-----\n        MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7\n        -----END PRIVATE KEY-----\n".replace(/\n/g, "\r\n");
+    const md = toMarkdown(analyzeStack([{ name: "docker-compose.yml", text }]), [{ name: "docker-compose.yml", text }]);
+    expect(md).not.toContain("MIIEvQIBADANBgkq");
+  });
+
+  it("shows no part of a password or random value, only a known public prefix", () => {
+    const hits = scanSecrets("services:\n  a:\n    image: x:1\n    environment:\n      - DB=postgres://app:Ab3dEf7hIj9kLm@db/app\n      - K=AKIAIOSFODNN7EXAMPLE\n");
+    expect(hits.find((h) => h.kind === "Password in a connection string")!.masked).not.toMatch(/Ab3d/);
+    expect(hits.find((h) => h.kind === "AWS access key")!.masked.startsWith("AKIA")).toBe(true);
+  });
+
+  it("an ignore for one file does not hide the same chain in another", () => {
+    const vuln = STACKS.find((s) => s.id === "vulnerable-saas")!.files;
+    const all = analyzeStack(vuln).chains.filter((c) => c.kind === "host-escape").length;
+    expect(all).toBeGreaterThan(0);
+    const other = parsePolicy('ignore:\n  - rule: CH-HOST\n    file: nowhere.yml\n    reason: "x"\n').policy!;
+    expect(analyzeStack(vuln, { policy: other }).chains.filter((c) => c.kind === "host-escape").length).toBe(all);
+  });
+
+  it("a server listening on 80 and 443 gives one chain, not two", () => {
+    const files: StackFile[] = [
+      { name: "nginx.conf", text: "server {\n  listen 80;\n  listen 443 ssl;\n  location / { proxy_pass http://db-api:8000; }\n}\n" },
+      { name: "docker-compose.yml", text: "services:\n  db-api:\n    image: x:1\n    networks: [n]\n  postgres:\n    image: postgres:16\n    networks: [n]\nnetworks:\n  n: {}\n" },
+    ];
+    const n = analyzeStack(files).chains.filter((c) => c.kind === "internet-to-data").length;
+    expect(n).toBeLessThanOrEqual(1);
+  });
+});

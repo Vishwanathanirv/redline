@@ -10,7 +10,7 @@ const POLICY_KEY = "redline-policy-v1";
 const COLS: Record<GNode["type"], number> = { entry: 0, ssh: 0, proxy: 1, workload: 1, role: 2, data: 2, host: 3 };
 const TYPE_NAME: Record<GNode["type"], string> = { entry: "Entry point", ssh: "SSH server", proxy: "Proxy", workload: "Workload", role: "Role", data: "Data store", host: "The host" };
 
-type Run = { status: "idle" | "running" | "done" | "error" | "cancelled" | "toolarge"; progress: number; result?: StackReport; policyErrors: string[]; error?: string; ms?: number };
+type Run = { status: "idle" | "running" | "done" | "error" | "cancelled" | "toolarge"; progress: number; result?: StackReport; policyErrors: string[]; error?: string; ms?: number; key?: string };
 
 /** Runs the audit in a Web Worker: progress as files finish, and a cancel that really stops it. */
 function useAnalysis(files: StackFile[], policy: string) {
@@ -53,7 +53,7 @@ function useAnalysis(files: StackFile[], policy: string) {
         if ("progress" in m) setRun((r) => ({ ...r, progress: m.progress }));
         else if ("error" in m) setRun({ status: "error", progress: 0, policyErrors: [], error: m.error });
         else {
-          setRun({ status: "done", progress: 1, result: m.result, policyErrors: m.policyErrors, ms: Math.round(performance.now() - started) });
+          setRun({ status: "done", progress: 1, result: m.result, policyErrors: m.policyErrors, ms: Math.round(performance.now() - started), key });
           w.terminate();
           if (worker.current === w) worker.current = null;
         }
@@ -64,7 +64,8 @@ function useAnalysis(files: StackFile[], policy: string) {
     return () => clearTimeout(t);
   }, [key]);
   useEffect(() => stop, [stop]);
-  return { run, cancel, size };
+  // A result is only safe to patch with while it describes the text on screen: its edits are line numbers.
+  return { run, cancel, size, fresh: run.status === "done" && run.key === key };
 }
 
 function Graph({ stack, picked, onPick }: { stack: StackReport; picked: string | null; onPick: (id: string | null) => void }) {
@@ -152,7 +153,7 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
   }, [policy]);
 
   const files: (StackFile & { id?: string })[] = useMemo(() => (sample ? sample.files.map((f) => ({ ...f, text: edited[f.name] ?? f.text })) : workspace.map((f) => ({ id: f.id, name: f.name, text: f.text, kind: f.kind }))), [sample, edited, workspace]);
-  const { run, cancel, size } = useAnalysis(files, policy);
+  const { run, cancel, size, fresh } = useAnalysis(files, policy);
   const stack = run.result;
 
   useEffect(() => {
@@ -164,7 +165,7 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
 
   const linksOf = (step: CutStep) => step.link;
   const patchFor = (steps: CutStep[]) => {
-    if (!stack) return [];
+    if (!stack || !fresh) return [];
     const out: { name: string; id?: string; before: string; after: string }[] = [];
     for (const f of files) {
       const rep = stack.reports.find((r) => r.name === f.name);
@@ -198,8 +199,14 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
       .map((s) => ({ link: s[0], fixable: !!stack?.reports.find((r) => r.name === s[0].file)?.findings.some((f) => f.rule === s[0].rule && f.line === s[0].line && f.edits?.length), breaks: [c.id] }));
 
   const bundle = () => {
-    const fixed = files.map((f) => ({ name: f.name, text: fix(f.name, f.text, undefined, stack?.reports.find((r) => r.name === f.name)?.kind ?? undefined).text }));
-    return { fixed, report: stack ? toMarkdown(stack, files, "Redline audit, before the fixes") : "" };
+    // Same rule as the CLI: a risk the policy accepts is never rewritten.
+    const fixed = files.map((f) => {
+      const rep = stack?.reports.find((r) => r.name === f.name);
+      const text = rep?.suppressed?.length ? applyEdits(f.text, rep.findings.filter((x) => x.edits?.length)).text : fix(f.name, f.text, undefined, rep?.kind ?? undefined).text;
+      return { name: f.name, text };
+    });
+    const note = "\n\nThe other files in this zip are your own files with the fixes applied. Credentials that were in them are still there: only this report is masked.\n";
+    return { fixed, report: stack ? toMarkdown(stack, files, "Redline audit, before the fixes") + note : "" };
   };
 
   const link = sample ? `${location.origin}${location.pathname}#s=${sample.id}` : "";
@@ -267,7 +274,7 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
           </div>
 
           {stack.chains.length === 0 && stack.nodes.length === 0 && <p className="mt-6 text-muted">No chains to show. Add a proxy config with a Compose or Kubernetes file, or an sshd_config beside containers, and they are linked here.</p>}
-          {stack.chains.length === 0 && stack.nodes.length > 0 && <p className="mt-6 text-[var(--ok)]">No finding links to another in a way that gives an attacker a path.</p>}
+          {stack.chains.length === 0 && stack.nodes.length > 0 && <p className="mt-6 text-[var(--ok)]">No path found among the links Redline can see. Includes, templates and names that only resolve outside these files are not followed.</p>}
 
           {stack.nodes.length > 0 && (
             <div className="mt-6 rounded-[8px] border border-line bg-panel p-3">
@@ -292,7 +299,7 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
                           {s.link.file}:{s.link.line}
                         </span>
                         {s.fixable ? (
-                          <button className="btn btn-sm" onClick={() => apply([s], s.link.what)}>
+                          <button className="btn btn-sm" onClick={() => apply([s], s.link.what)} disabled={!fresh}>
                             Apply this fix
                           </button>
                         ) : (
@@ -329,7 +336,7 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
               </ol>
               {stack.cut.some((s) => s.fixable) && (
                 <>
-                  <button className="btn btn-accent mt-3" onClick={() => apply(stack.cut, "the fixes above")}>
+                  <button className="btn btn-accent mt-3" onClick={() => apply(stack.cut, "the fixes above")} disabled={!fresh}>
                     Apply {stack.cut.filter((s) => s.fixable).length} fix{stack.cut.filter((s) => s.fixable).length === 1 ? "" : "es"} and check again
                   </button>
                   <details className="mt-3">
@@ -358,7 +365,7 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
                         {c.severity}
                       </span>
                       <span className="font-medium">{c.title}</span>
-                      {c.pivot !== undefined && <span className="mono text-[12px] text-muted">pivot risk {c.pivot}/100</span>}
+                      {c.pivot !== undefined && <span className="mono text-[12px] text-muted" title="Weak login 35, forwarding 20, gateway ports 15, tunnelling 15, unhardened container 25, capped at 100. A sum of settings, not a probability.">pivot risk {c.pivot}/100</span>}
                     </div>
                     <ol className="mt-2 border-l border-line pl-4 text-[13.5px]">
                       {c.hops.map((h, i) => (

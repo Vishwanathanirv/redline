@@ -11,10 +11,11 @@ Live: https://redline-config-auditor.vercel.app (runs in the browser, nothing up
 - Gives the config a grade from A to F, updating as you type
 - Writes the fix for 38 of its 70 rules, as a patch or in place
 - Runs in the browser, on the command line, as a GitHub Action that comments on pull requests, and as an API
-- Writes SARIF for code scanning, a Markdown report, a CSV and a zip of the fixed files; credentials are masked in all of them
+- Writes SARIF for code scanning, a Markdown report, a CSV and a zip of the fixed files; credentials are masked in the Markdown report, CSV and SARIF. The zip holds your own files with fixes applied, so any credential already in them stays
 - Reads the files together: an open nginx server that reaches an app that reaches a database with no password, a container that gives up the host, a weak SSH login beside it, a service account that can escalate. Each is a chain with its hops, and the few fixes that break the most chains come first
 - Finds credentials by shape and by randomness
 - Measures itself on /rigor: speed per 1,000 lines, build-stage false alarms, credential precision and recall on synthetic canaries, fix validity, and where the parsers stop (`npm run rigor`)
+- The policy file and inline ignores come from the files being audited. In CI, read `.redline.yaml` from the base branch, or a pull request can switch the check off
 - Keyboard triage: J and K move between findings, F applies the fix
 - Takes a `.redline.yaml` and inline `# redline-ignore: RULE reason="..."`
 

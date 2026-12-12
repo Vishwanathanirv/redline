@@ -28,7 +28,7 @@ test("applying the fix-first list raises the score and the fixes are checked aga
 test("the hardened baseline has nothing to report", async ({ page }) => {
   await page.goto("/stack#s=hardened-baseline");
   await expect(page.getByTestId("score")).toContainText("100");
-  await expect(page.getByText("No finding links to another")).toBeVisible();
+  await expect(page.getByText("No path found among the links Redline can see.", { exact: false })).toBeVisible();
 });
 
 test("exports download, and your own files never go into a link", async ({ page }) => {

@@ -1,50 +1,50 @@
 {
-  "generatedAt": "2026-12-12T05:53:26.082Z",
+  "generatedAt": "2026-12-12T06:19:09.039Z",
   "speed": [
     {
       "kind": "dockerfile",
       "files": 32,
       "lines": 357,
-      "msPer1000Lines": 5.095
+      "msPer1000Lines": 7.344
     },
     {
       "kind": "compose",
       "files": 21,
       "lines": 284,
-      "msPer1000Lines": 28.18
+      "msPer1000Lines": 36.525
     },
     {
       "kind": "kubernetes",
       "files": 53,
       "lines": 1837,
-      "msPer1000Lines": 19.347
+      "msPer1000Lines": 26.494
     },
     {
       "kind": "nginx",
       "files": 84,
       "lines": 548,
-      "msPer1000Lines": 8.13
+      "msPer1000Lines": 12.593
     }
   ],
   "synthetic": {
     "lines": 8000,
-    "ms": 137.04
+    "ms": 193.05
   },
   "stacks": [
     {
       "stack": "Vulnerable SaaS stack",
       "files": 3,
-      "ms": 6.36
+      "ms": 7.72
     },
     {
       "stack": "Kubernetes host-escape cluster",
       "files": 2,
-      "ms": 3.57
+      "ms": 4.74
     },
     {
       "stack": "Hardened CIS baseline",
       "files": 3,
-      "ms": 2.25
+      "ms": 3.11
     }
   ],
   "multiStage": {
