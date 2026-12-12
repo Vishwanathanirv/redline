@@ -5,6 +5,7 @@ import { highlight, TOK_COLOR } from "./highlight";
 import { addFile, download, findFile, lastSaveFailed, MAX_FILE, removeFile, resetSample, saveText, SEV_CLASS, SEV_COLOR, useFiles, type WorkFile } from "./lib";
 import { isBinary } from "./shape";
 import { Bench } from "./pages/Bench";
+import { RigorPage } from "./pages/Rigor";
 import { Rulebook } from "./pages/Rulebook";
 import { StackView } from "./pages/Stack";
 import { UseIt } from "./pages/UseIt";
@@ -20,7 +21,7 @@ const LH = 24;
 /** Above this size the file is shown without syntax colours, so typing stays responsive. */
 const HIGHLIGHT_LIMIT = 200_000;
 const PAD = 16;
-const VIEWS = { "/stack": "Attack paths", "/rules": "Rules", "/bench": "Benchmark", "/use": "CLI, Action, API" } as const;
+const VIEWS = { "/stack": "Attack paths", "/rules": "Rules", "/bench": "Benchmark", "/rigor": "Rigor", "/use": "CLI, Action, API" } as const;
 type ViewPath = keyof typeof VIEWS;
 
 function Code({ text }: { text: string }) {
@@ -601,6 +602,37 @@ export function Workbench() {
     return () => window.removeEventListener("keydown", k);
   }, [apply, report]);
 
+  // Triage from the keyboard: J and K move through the findings, F fixes the one in view.
+  // The position is kept in a ref too, so a key pressed before the page re-renders still lands.
+  const tri = useRef<{ id: string; n: number } | null>(null);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || !active || view) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const key = e.key.toLowerCase();
+      if (key !== "j" && key !== "k" && key !== "f") return;
+      const here = tri.current?.id === active.id ? tri.current.n : null;
+      const at = notes.findIndex((n) => (here !== null ? n.n === here : openNote === `${active.id}:${n.n}`));
+      if (key === "f") {
+        const cur = notes[at];
+        if (cur?.edits?.length) {
+          e.preventDefault();
+          tri.current = null;
+          apply([cur.rule], RULE[cur.rule].title);
+        }
+        return;
+      }
+      if (!notes.length) return;
+      e.preventDefault();
+      const next = notes[key === "j" ? Math.min(notes.length - 1, at + 1) : Math.max(0, at < 0 ? 0 : at - 1)];
+      tri.current = { id: active.id, n: next.n };
+      readNote(next.n);
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [active, view, notes, openNote, apply]);
+
   async function addFrom(list: FileList | File[]) {
     let last: WorkFile | undefined;
     const skip: string[] = [];
@@ -736,7 +768,7 @@ export function Workbench() {
 
         <main id="main" className="surface relative overflow-hidden">
           {view ? (
-            <div className="doc">{view === "/stack" ? <StackView workspace={files} save={saveText} jump={jumpTo} /> : view === "/rules" ? <Rulebook /> : view === "/bench" ? <Bench /> : <UseIt />}</div>
+            <div className="doc">{view === "/stack" ? <StackView workspace={files} save={saveText} jump={jumpTo} /> : view === "/rules" ? <Rulebook /> : view === "/bench" ? <Bench /> : view === "/rigor" ? <RigorPage /> : <UseIt />}</div>
           ) : active && report ? (
             <>
               {/* Summary: what the file is, what was found, the grade. */}
@@ -892,7 +924,7 @@ export function Workbench() {
             </div>
           )}
         </main>
-        {!view && <p className="mt-4 text-center text-[12px] text-faint">Drop config files anywhere on this page to check them.</p>}
+        {!view && <p className="mt-4 text-center text-[12px] text-faint">Drop config files anywhere on this page to check them. J and K move between findings, F applies the fix.</p>}
       </div>
 
       {toast && (

@@ -1,0 +1,143 @@
+{
+  "generatedAt": "2026-12-12T05:53:26.082Z",
+  "speed": [
+    {
+      "kind": "dockerfile",
+      "files": 32,
+      "lines": 357,
+      "msPer1000Lines": 5.095
+    },
+    {
+      "kind": "compose",
+      "files": 21,
+      "lines": 284,
+      "msPer1000Lines": 28.18
+    },
+    {
+      "kind": "kubernetes",
+      "files": 53,
+      "lines": 1837,
+      "msPer1000Lines": 19.347
+    },
+    {
+      "kind": "nginx",
+      "files": 84,
+      "lines": 548,
+      "msPer1000Lines": 8.13
+    }
+  ],
+  "synthetic": {
+    "lines": 8000,
+    "ms": 137.04
+  },
+  "stacks": [
+    {
+      "stack": "Vulnerable SaaS stack",
+      "files": 3,
+      "ms": 6.36
+    },
+    {
+      "stack": "Kubernetes host-escape cluster",
+      "files": 2,
+      "ms": 3.57
+    },
+    {
+      "stack": "Hardened CIS baseline",
+      "files": 3,
+      "ms": 2.25
+    }
+  ],
+  "multiStage": {
+    "variants": 24,
+    "withoutFalseAlarm": 24,
+    "controls": 24,
+    "controlsCaught": 24
+  },
+  "credentials": {
+    "positives": 225,
+    "found": 225,
+    "missed": 0,
+    "lookalikes": 225,
+    "falseAlarms": 0,
+    "byKind": [
+      {
+        "kind": "AWS access key",
+        "found": 25,
+        "total": 25
+      },
+      {
+        "kind": "GitHub token",
+        "found": 25,
+        "total": 25
+      },
+      {
+        "kind": "Google API key",
+        "found": 25,
+        "total": 25
+      },
+      {
+        "kind": "Slack token",
+        "found": 25,
+        "total": 25
+      },
+      {
+        "kind": "JSON web token",
+        "found": 25,
+        "total": 25
+      },
+      {
+        "kind": "npm token",
+        "found": 25,
+        "total": 25
+      },
+      {
+        "kind": "Private key",
+        "found": 25,
+        "total": 25
+      },
+      {
+        "kind": "Password in a connection string",
+        "found": 25,
+        "total": 25
+      },
+      {
+        "kind": "High-entropy secret",
+        "found": 25,
+        "total": 25
+      }
+    ],
+    "seeded": true
+  },
+  "fixes": {
+    "offered": 92,
+    "removed": 92,
+    "readable": 92,
+    "files": 44
+  },
+  "deterministic": true,
+  "limits": [
+    {
+      "text": "Helm templates and Kustomize overlays are not rendered. Render first (helm template, kubectl kustomize) and audit the output.",
+      "probed": "a Helm value in a manifest is reported as unreadable: no"
+    },
+    {
+      "text": "nginx Lua blocks are read as blocks but their code is not checked.",
+      "probed": "a content_by_lua_block parses without errors: no"
+    },
+    {
+      "text": "Compose files are read one at a time: extends, include, profiles and env_file contents are not merged in."
+    },
+    {
+      "text": "sshd Match blocks are listed, but the effective setting for one user or address is not computed."
+    },
+    {
+      "text": "Chains follow names: proxy_pass hosts against service names, shared Compose networks, Kubernetes selectors. A hostname that only resolves through DNS outside the files is not followed."
+    },
+    {
+      "text": "Kubernetes: one NetworkPolicy anywhere in the files is taken to limit traffic in every namespace, so data-store chains are not raised. That is generous and can hide a real path."
+    },
+    {
+      "text": "Credentials are found by shape and by randomness next to a secret-like name. A secret with a plain-word value or an unusual format is not found."
+    }
+  ]
+}

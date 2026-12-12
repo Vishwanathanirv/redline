@@ -7694,6 +7694,11 @@ function checkDockerfile(text2) {
   const out = [];
   const add = (rule, line, message, edits, endLine) => out.push({ rule, severity: DOCKERFILE_RULES.find((r) => r.id === rule).severity, line, endLine, message, edits });
   const aliases = new Set(stages.map((s) => s.alias?.toLowerCase()).filter(Boolean));
+  const shipped = /* @__PURE__ */ new Set();
+  for (let st = stages.length - 1; st >= 0 && !shipped.has(st); ) {
+    shipped.add(st);
+    st = stages.findIndex((p, k) => k < st && p.alias?.toLowerCase() === stages[st].image.toLowerCase());
+  }
   for (const s of stages) {
     const img = s.image;
     if (!img || img === "scratch" || isVar(img) || aliases.has(img.toLowerCase()) || img.includes("@sha256:")) continue;
@@ -7747,7 +7752,7 @@ function checkDockerfile(text2) {
     }
     if (x.cmd === "RUN") {
       if (/\b(curl|wget)\b[^|;&]*\|\s*(sudo\s+)?(ba|z|da)?sh\b/.test(a)) add("DF005", x.line, "Runs a downloaded script without checking it.", void 0, x.endLine);
-      if (/\bapt-get\s+(-\S+\s+)*install\b/.test(a)) {
+      if (shipped.has(x.stage) && /\bapt-get\s+(-\S+\s+)*install\b/.test(a)) {
         const noRec = /--no-install-recommends/.test(a);
         const cleaned = /rm -rf \/var\/lib\/apt\/lists/.test(a);
         if (!noRec || !cleaned) {
@@ -7954,15 +7959,15 @@ var SIGNATURES = [
   { kind: "AWS access key", re: /\b(?:AKIA|ASIA|AGPA|AIDA|AROA)[0-9A-Z]{16}\b/g, severity: "critical" },
   { kind: "GitHub token", re: /\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{50,255})\b/g, severity: "critical" },
   { kind: "Stripe secret key", re: /\b[sr]k[-_](?:live|test)[-_][A-Za-z0-9]{10,}\b/g, severity: "critical" },
-  { kind: "Google API key", re: /\bAIza[0-9A-Za-z_-]{35}\b/g, severity: "high" },
+  { kind: "Google API key", re: /\bAIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])/g, severity: "high" },
   { kind: "Slack token", re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g, severity: "high" },
-  { kind: "JSON web token", re: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, severity: "high" },
+  { kind: "JSON web token", re: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}(?![A-Za-z0-9_-])/g, severity: "high" },
   { kind: "npm token", re: /\bnpm_[A-Za-z0-9]{36}\b/g, severity: "high" }
 ];
 var URI = /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|amqps?):\/\/[^\s:@/'"]+:([^\s@/'"]+)@/g;
 var PEM = /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/;
 var NAMED = /(?:pass(?:word|wd)?|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|credentials?)["']?\s*[:=]\s*["']?([A-Za-z0-9+/_\-=.]{20,})/gi;
-var PLACEHOLDER = /\$\{|\$\(|\{\{|<[^>]+>|^\$|^(?:x+|\*+|example|changeme|your[-_]|placeholder|dummy|test)/i;
+var PLACEHOLDER = /\$\{|\$\(|\{\{|<[^>]+>|^\$|^(?:x+|\*+)$|^(?:example|changeme|your[-_]|placeholder|dummy)/i;
 var isDigest = (v, before) => /sha(?:256|512)[:=]?$/i.test(before) || /^[0-9a-f]{40}$/.test(v) || /^[0-9a-f]{64}$/.test(v);
 function scanSecrets(text2) {
   const out = [];

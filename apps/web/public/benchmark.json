@@ -56,8 +56,8 @@
    "dockerfile": {
     "tp": 14,
     "fn": 1,
-    "fp": 4,
-    "tn": 13,
+    "fp": 2,
+    "tn": 15,
     "errors": 0
    },
    "compose": {
@@ -92,8 +92,8 @@
   "all": {
    "tp": 93,
    "fn": 10,
-   "fp": 8,
-   "tn": 79,
+   "fp": 6,
+   "tn": 81,
    "errors": 0
   }
  },

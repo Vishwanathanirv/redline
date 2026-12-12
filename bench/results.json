@@ -50,8 +50,8 @@
    "dockerfile": {
     "tp": 14,
     "fn": 1,
-    "fp": 4,
-    "tn": 13,
+    "fp": 2,
+    "tn": 15,
     "errors": 0
    },
    "compose": {
@@ -86,8 +86,8 @@
   "all": {
    "tp": 93,
    "fn": 10,
-   "fp": 8,
-   "tn": 79,
+   "fp": 6,
+   "tn": 81,
    "errors": 0
   }
  },
@@ -319,8 +319,8 @@
    "rules": [
     "DF006"
    ],
-   "fired": true,
-   "ok": false
+   "fired": false,
+   "ok": true
   },
   {
    "file": "kics/dockerfile/apt-get-install-lists-were-not-deleted/negative-2.dockerfile",
@@ -329,8 +329,8 @@
    "rules": [
     "DF006"
    ],
-   "fired": true,
-   "ok": false
+   "fired": false,
+   "ok": true
   },
   {
    "file": "kics/dockerfile/run-using-sudo/positive-1.dockerfile",

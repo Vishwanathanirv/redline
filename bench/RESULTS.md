@@ -18,13 +18,13 @@ labelled test suite for `sshd_config` was found, so sshd is not in this benchmar
 
 | File type | Positive files | Negative files | Precision | Recall | False positives | Parse errors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Dockerfile | 15 | 17 | 77.8% | 93.3% | 4 | 0 |
+| Dockerfile | 15 | 17 | 87.5% | 93.3% | 2 | 0 |
 | Docker Compose | 11 | 10 | 100.0% | 100.0% | 0 | 0 |
 | Kubernetes | 29 | 24 | 93.5% | 100.0% | 2 | 0 |
 | nginx | 48 | 36 | 95.1% | 81.3% | 2 | 0 |
-| **All** | 103 | 87 | 92.1% | 90.3% | 8 | 0 |
+| **All** | 103 | 87 | 93.9% | 90.3% | 6 | 0 |
 
-Average time per file: 0.56 ms.
+Average time per file: 0.68 ms.
 
 ## Files Redline gets wrong in the held-out set
 

@@ -44,6 +44,31 @@ test("exports download, and your own files never go into a link", async ({ page 
   expect(page.url()).not.toContain("#s=");
 });
 
+test("the rigor page shows measured numbers and where the parsers stop", async ({ page }) => {
+  await page.goto("/rigor");
+  await expect(page.getByRole("heading", { name: "What was measured, and where it stops" })).toBeVisible();
+  await expect(page.getByText(/of \d+ multi-stage Dockerfiles raise no root or package finding/)).toBeVisible();
+  await expect(page.getByText("Helm templates and Kustomize overlays are not rendered.", { exact: false })).toBeVisible();
+});
+
+test("J and K walk the findings and F fixes the one in view", async ({ page }) => {
+  await page.goto("/?file=sample:Dockerfile");
+  const editor = page.getByLabel("Contents of Dockerfile");
+  const before = await editor.inputValue();
+  await page.locator("body").click({ position: { x: 5, y: 5 } });
+  for (let i = 0; i < 20 && (await editor.inputValue()) === before; i++) {
+    await page.keyboard.press("j");
+    await page.waitForTimeout(150);
+    await page.keyboard.press("f");
+    await page.waitForTimeout(150);
+  }
+  await expect(page.getByText(/^Fixed .*resolved/)).toBeVisible();
+  await expect(editor).not.toBeFocused();
+  expect(await editor.inputValue()).not.toBe(before);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(editor).toHaveValue(before);
+});
+
 test("a bad policy is reported, not guessed at", async ({ page }) => {
   await page.goto("/stack#s=vulnerable-saas");
   await page.getByLabel(".redline.yaml").fill("failOn: loud\n");

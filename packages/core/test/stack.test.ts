@@ -279,6 +279,12 @@ describe("round trip: every offered fix removes its finding and keeps the file r
 });
 
 describe("multi-stage Dockerfile", () => {
+  it("does not report package bloat in a build-only stage, but does in the shipped one", () => {
+    const build = "FROM golang:1.22.5 AS build\nRUN apt-get update && apt-get install -y build-essential\nRUN go build -o /out/app .\n\nFROM gcr.io/distroless/static-debian12:nonroot\nCOPY --from=build /out/app /app\nUSER nonroot\nCMD [\"/app\"]\n";
+    expect(audit("Dockerfile", build).findings.map((x) => x.rule)).toEqual([]);
+    const shipped = "FROM debian:12.5 AS base\nRUN apt-get update && apt-get install -y curl\nFROM base\nUSER 1000\nCMD [\"sleep\"]\n";
+    expect(audit("Dockerfile", shipped).findings.map((x) => x.rule)).toContain("DF006");
+  });
   it("ignores root and build tools in a builder stage when the final stage is not root", () => {
     const text = "FROM node:20.11-alpine AS builder\nUSER root\nRUN apk add --no-cache curl\nWORKDIR /app\nCOPY . .\nRUN npm ci && npm run build\n\nFROM gcr.io/distroless/nodejs20-debian12:nonroot\nCOPY --from=builder /app/dist /app\nUSER nonroot\nCMD [\"/app/server.js\"]\n";
     const r = audit("Dockerfile", text);

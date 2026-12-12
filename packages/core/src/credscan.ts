@@ -22,15 +22,15 @@ const SIGNATURES: { kind: string; re: RegExp; severity: Severity }[] = [
   { kind: "AWS access key", re: /\b(?:AKIA|ASIA|AGPA|AIDA|AROA)[0-9A-Z]{16}\b/g, severity: "critical" },
   { kind: "GitHub token", re: /\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{50,255})\b/g, severity: "critical" },
   { kind: "Stripe secret key", re: /\b[sr]k[-_](?:live|test)[-_][A-Za-z0-9]{10,}\b/g, severity: "critical" },
-  { kind: "Google API key", re: /\bAIza[0-9A-Za-z_-]{35}\b/g, severity: "high" },
+  { kind: "Google API key", re: /\bAIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])/g, severity: "high" },
   { kind: "Slack token", re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g, severity: "high" },
-  { kind: "JSON web token", re: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, severity: "high" },
+  { kind: "JSON web token", re: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}(?![A-Za-z0-9_-])/g, severity: "high" },
   { kind: "npm token", re: /\bnpm_[A-Za-z0-9]{36}\b/g, severity: "high" },
 ];
 const URI = /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|amqps?):\/\/[^\s:@/'"]+:([^\s@/'"]+)@/g;
 const PEM = /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/;
 const NAMED = /(?:pass(?:word|wd)?|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|credentials?)["']?\s*[:=]\s*["']?([A-Za-z0-9+/_\-=.]{20,})/gi;
-const PLACEHOLDER = /\$\{|\$\(|\{\{|<[^>]+>|^\$|^(?:x+|\*+|example|changeme|your[-_]|placeholder|dummy|test)/i;
+const PLACEHOLDER = /\$\{|\$\(|\{\{|<[^>]+>|^\$|^(?:x+|\*+)$|^(?:example|changeme|your[-_]|placeholder|dummy)/i;
 
 /** Hex or base64 that is a fingerprint, not a secret: image digests, git hashes. */
 const isDigest = (v: string, before: string) => /sha(?:256|512)[:=]?$/i.test(before) || /^[0-9a-f]{40}$/.test(v) || /^[0-9a-f]{64}$/.test(v);

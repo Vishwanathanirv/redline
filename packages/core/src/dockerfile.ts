@@ -95,6 +95,12 @@ export function checkDockerfile(text: string): Finding[] {
   const out: Finding[] = [];
   const add = (rule: string, line: number, message: string, edits?: Edit[], endLine?: number) => out.push({ rule, severity: DOCKERFILE_RULES.find((r) => r.id === rule)!.severity, line, endLine, message, edits });
   const aliases = new Set(stages.map((s) => s.alias?.toLowerCase()).filter(Boolean));
+  // The stages whose files end up in the shipped image: the last one, and any stage it is built FROM.
+  const shipped = new Set<number>();
+  for (let st = stages.length - 1; st >= 0 && !shipped.has(st); ) {
+    shipped.add(st);
+    st = stages.findIndex((p, k) => k < st && p.alias?.toLowerCase() === stages[st].image.toLowerCase());
+  }
 
   for (const s of stages) {
     const img = s.image;
@@ -152,7 +158,7 @@ export function checkDockerfile(text: string): Finding[] {
     }
     if (x.cmd === "RUN") {
       if (/\b(curl|wget)\b[^|;&]*\|\s*(sudo\s+)?(ba|z|da)?sh\b/.test(a)) add("DF005", x.line, "Runs a downloaded script without checking it.", undefined, x.endLine);
-      if (/\bapt-get\s+(-\S+\s+)*install\b/.test(a)) {
+      if (shipped.has(x.stage) && /\bapt-get\s+(-\S+\s+)*install\b/.test(a)) {
         const noRec = /--no-install-recommends/.test(a);
         const cleaned = /rm -rf \/var\/lib\/apt\/lists/.test(a);
         if (!noRec || !cleaned) {
