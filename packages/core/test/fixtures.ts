@@ -137,6 +137,7 @@ ENTRYPOINT ["/bin/true"]
       API_TOKEN_FILE: /run/secrets/api_token
     read_only: true
     cap_drop: [ALL]
+    mem_limit: 512m
     security_opt:
       - no-new-privileges:true
   db:
@@ -145,12 +146,15 @@ ENTRYPOINT ["/bin/true"]
       - "127.0.0.1:5432:5432"
     environment:
       - POSTGRES_PASSWORD_FILE=/run/secrets/db
+    mem_limit: 1g
+    security_opt:
+      - no-new-privileges:true
 `,
   },
   {
     name: "Every classic compose mistake",
     file: "docker-compose.yml",
-    expect: ["DC001", "DC002", "DC003", "DC004", "DC004", "DC005", "DC006", "DC007", "DC008"],
+    expect: ["DC001", "DC002", "DC003", "DC004", "DC004", "DC005", "DC006", "DC007", "DC008", "DC009", "DC009", "DC010", "DC010"],
     text: `services:
   agent:
     image: example/agent
@@ -326,6 +330,7 @@ spec:
     expect: [],
     text: `http {
     server_tokens off;
+    limit_req_zone $binary_remote_addr zone=perip:10m rate=10r/s;
 
     server {
         listen 80 default_server;
@@ -346,6 +351,7 @@ spec:
         add_header Strict-Transport-Security "max-age=63072000" always;
         add_header X-Content-Type-Options "nosniff" always;
         add_header Content-Security-Policy "default-src 'self'; frame-ancestors 'none'" always;
+        limit_req zone=perip burst=20 nodelay;
 
         root /var/www/example;
         location ~ /\\.(?!well-known) { deny all; }
@@ -363,7 +369,7 @@ spec:
   {
     name: "Old TLS, weak ciphers, version on show",
     file: "site.conf",
-    expect: ["NG001", "NG002", "NG003", "NG005"],
+    expect: ["NG001", "NG002", "NG003", "NG005", "NG012"],
     text: `server {
     listen 443 ssl;
     server_name legacy.example;
@@ -420,7 +426,7 @@ spec:
   {
     name: "Port 80 serves the site next to HTTPS",
     file: "both.conf",
-    expect: ["NG006"],
+    expect: ["NG006", "NG012", "NG012"],
     text: `http {
     server_tokens off;
     server {
@@ -483,7 +489,7 @@ UsePAM yes
   {
     name: "Wide open server",
     file: "sshd_config",
-    expect: ["SSH001", "SSH002", "SSH003", "SSH005", "SSH006", "SSH006", "SSH007", "SSH008", "SSH010", "SSH011"],
+    expect: ["SSH001", "SSH002", "SSH003", "SSH005", "SSH006", "SSH006", "SSH007", "SSH008", "SSH010", "SSH011", "SSH013"],
     text: `Protocol 2,1
 PermitRootLogin yes
 PasswordAuthentication yes
@@ -519,6 +525,128 @@ KbdInteractiveAuthentication no
 
 Match Group contractors
     PasswordAuthentication yes
+`,
+  },
+  {
+    name: "Data stores with no password",
+    file: "compose.yaml",
+    expect: ["DC011", "DC011", "DC011"],
+    text: `services:
+  cache:
+    image: redis:7.4
+    mem_limit: 256m
+    security_opt: ["no-new-privileges:true"]
+  db:
+    image: postgres:16.4
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    mem_limit: 1g
+    security_opt: ["no-new-privileges:true"]
+  docs:
+    image: mongo:7
+    mem_limit: 1g
+    security_opt: ["no-new-privileges:true"]
+  cache2:
+    image: redis:7.4
+    command: redis-server --requirepass \${REDIS_PASSWORD}
+    mem_limit: 256m
+    security_opt: ["no-new-privileges:true"]
+`,
+  },
+  {
+    name: "Credential by shape, not by name",
+    file: "compose.yaml",
+    expect: ["SEC001", "SEC001"],
+    text: `services:
+  billing:
+    image: ghcr.io/example/billing:2.1.0
+    environment:
+      - CLOUD=AKIAIOSFODNN7EXAMPLE
+      - DATABASE_URL=postgres://app:s3cretpass1@db:5432/app
+    mem_limit: 256m
+    security_opt: ["no-new-privileges:true"]
+`,
+  },
+  {
+    name: "Role that can escalate and bind",
+    file: "role.yaml",
+    expect: ["K8S016"],
+    text: `apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: role-admin
+  namespace: team
+rules:
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["roles", "rolebindings"]
+    verbs: ["escalate", "bind"]
+`,
+  },
+  {
+    name: "Pulls a moving tag only once",
+    file: "deploy.yaml",
+    expect: ["K8S009", "K8S018"],
+    text: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: ghcr.io/example/web:latest
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            limits:
+              memory: 256Mi
+`,
+  },
+  {
+    name: "Upstream picked by a query argument",
+    file: "nginx.conf",
+    expect: ["NG013", "NG012"],
+    text: `http {
+    server_tokens off;
+    server {
+        listen 8080;
+        server_name relay.example.com;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        location / {
+            proxy_pass http://$arg_target/;
+        }
+    }
+}
+`,
+  },
+  {
+    name: "Role that reads every secret",
+    file: "reader.yaml",
+    expect: ["K8S017"],
+    text: `apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: secret-reader
+  namespace: team
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list"]
 `,
   },
 ];

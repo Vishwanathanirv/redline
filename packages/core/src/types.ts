@@ -25,7 +25,7 @@ export type Finding = {
 
 export type Rule = {
   id: string;
-  kind: Kind;
+  kind: Kind | "any";
   title: string;
   severity: Severity;
   /** Plain English: what the setting does and why it is risky. */
@@ -37,10 +37,14 @@ export type Rule = {
   refs: { label: string; url: string }[];
 };
 
+export type Suppressed = { rule: string; line: number; reason?: string; by: "inline" | "policy" };
+
 export type FileReport = {
   name: string;
   kind: Kind | null;
   findings: Finding[];
+  /** Findings hidden by an inline `redline-ignore` or by the policy file. */
+  suppressed?: Suppressed[];
   /** Parse problems: a file that can't be read is reported, not silently passed. */
   errors: string[];
   score: number;

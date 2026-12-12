@@ -60,7 +60,7 @@ export function Rulebook() {
                   <Code text={r.fix} />
                 </p>
                 <p className="text-sm text-faint">
-                  {KIND_NAME[r.kind]}.{" "}
+                  {r.kind === "any" ? "Any file" : KIND_NAME[r.kind]}.{" "}
                   {r.refs.map((x, i) => (
                     <span key={x.url}>
                       {i > 0 && ", "}

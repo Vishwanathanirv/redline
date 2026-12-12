@@ -98,7 +98,7 @@ describe("detection and reports", () => {
   });
 
   it("grades a critical finding no better than D", () => {
-    const r = audit("docker-compose.yml", "services:\n  a:\n    image: x:1\n    privileged: true\n");
+    const r = audit("docker-compose.yml", "services:\n  a:\n    image: x:1\n    privileged: true\n    mem_limit: 1g\n    security_opt: [\"no-new-privileges:true\"]\n");
     expect(r.score).toBe(70);
     expect(r.grade).toBe("D");
   });

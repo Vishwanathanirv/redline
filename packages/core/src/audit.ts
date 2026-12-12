@@ -2,12 +2,13 @@ import { COMPOSE_RULES, checkCompose } from "./compose";
 import { checkDockerfile, DOCKERFILE_RULES } from "./dockerfile";
 import { applyEdits } from "./edits";
 import { checkKubernetes, KUBERNETES_RULES } from "./kubernetes";
+import { checkMore, checkSecrets, MORE_RULES } from "./more";
 import { checkNginx, NGINX_RULES } from "./nginx";
 import { checkSshd, looksLikeSshd, SSHD_RULES } from "./sshd";
 import { SEVERITY_RANK, type FileReport, type Finding, type Kind, type Rule, type Severity } from "./types";
 import { get, isMap, Yaml } from "./yamlkit";
 
-export const RULES: Rule[] = [...DOCKERFILE_RULES, ...COMPOSE_RULES, ...KUBERNETES_RULES, ...NGINX_RULES, ...SSHD_RULES];
+export const RULES: Rule[] = [...DOCKERFILE_RULES, ...COMPOSE_RULES, ...KUBERNETES_RULES, ...NGINX_RULES, ...SSHD_RULES, ...MORE_RULES];
 export const RULE = Object.fromEntries(RULES.map((r) => [r.id, r])) as Record<string, Rule>;
 
 export const KIND_NAME: Record<Kind, string> = { dockerfile: "Dockerfile", compose: "Docker Compose", kubernetes: "Kubernetes", nginx: "nginx", sshd: "SSH server" };
@@ -48,6 +49,7 @@ export function audit(name: string, text: string, forceKind?: Kind): FileReport 
   const kind = forceKind ?? detect(name, text);
   let findings: Finding[] = [];
   const errors: string[] = [];
+  let y: Yaml | undefined;
   if (kind === "dockerfile") findings = checkDockerfile(text);
   else if (kind === "nginx") {
     const r = checkNginx(text);
@@ -55,10 +57,14 @@ export function audit(name: string, text: string, forceKind?: Kind): FileReport 
     errors.push(...r.errors);
   } else if (kind === "sshd") findings = checkSshd(text);
   else if (kind === "compose" || kind === "kubernetes") {
-    const y = new Yaml(text);
+    y = new Yaml(text);
     errors.push(...y.errors);
     if (!errors.length) findings = kind === "compose" ? checkCompose(y) : checkKubernetes(y);
     if (kind === "compose" && !y.docs.some((d) => isMap(get(d.contents, "services")))) errors.push("No `services:` found, so this doesn't look like a compose file.");
+  }
+  if (kind && !errors.length) {
+    findings.push(...checkMore(kind, text, y));
+    findings.push(...checkSecrets(text, findings));
   }
   findings.sort((a, b) => a.line - b.line || SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity]);
   return { name, kind, findings, errors, ...grade(findings) };
