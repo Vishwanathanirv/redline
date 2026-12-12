@@ -68,7 +68,7 @@ function useAnalysis(files: StackFile[], policy: string) {
   return { run, cancel, size, fresh: run.status === "done" && run.key === key };
 }
 
-function Graph({ stack, picked, onPick }: { stack: StackReport; picked: string | null; onPick: (id: string | null) => void }) {
+function Graph({ stack, picked, onPick, closed }: { stack: StackReport; picked: string | null; onPick: (id: string | null) => void; closed: string[][] }) {
   const W = 760;
   const colX = [90, 290, 490, 680];
   const rows: Record<number, GNode[]> = {};
@@ -78,13 +78,24 @@ function Graph({ stack, picked, onPick }: { stack: StackReport; picked: string |
   for (const [c, list] of Object.entries(rows)) list.forEach((n, i) => pos.set(n.id, { x: colX[+c], y: ((i + 1) * H) / (list.length + 1) }));
   const hot = new Set<string>();
   const hotEdge = new Set<string>();
+  const hopOf = new Map<string, number>();
   for (const c of stack.chains) {
     if (!picked || !c.path.includes(picked)) continue;
     c.path.forEach((p, i) => {
       hot.add(p);
-      if (i) hotEdge.add(`${c.path[i - 1]}>${p}`);
+      if (i) {
+        hotEdge.add(`${c.path[i - 1]}>${p}`);
+        hopOf.set(`${c.path[i - 1]}>${p}`, Math.min(hopOf.get(`${c.path[i - 1]}>${p}`) ?? 99, i - 1));
+      }
     });
   }
+  const shutNode = new Set<string>();
+  const shutEdge = new Set<string>();
+  for (const path of closed)
+    path.forEach((p, i) => {
+      shutNode.add(p);
+      if (i) shutEdge.add(`${path[i - 1]}>${p}`);
+    });
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="group" aria-label="Attack paths: entry points, workloads, data stores and the host">
       <defs>
@@ -96,16 +107,32 @@ function Graph({ stack, picked, onPick }: { stack: StackReport; picked: string |
         const a = pos.get(e.from);
         const b = pos.get(e.to);
         if (!a || !b) return null;
-        const on = hotEdge.has(`${e.from}>${e.to}`);
-        return <line key={`${e.from}>${e.to}`} x1={a.x + 52} y1={a.y} x2={b.x - 54} y2={b.y} stroke={on ? "var(--accent)" : "var(--line-strong)"} strokeWidth={on ? 2.5 : 1.3} strokeDasharray={on ? undefined : "4 4"} color={on ? "var(--accent)" : "var(--line-strong)"} markerEnd="url(#ah)" />;
+        const k = `${e.from}>${e.to}`;
+        const on = hotEdge.has(k);
+        const shut = shutEdge.has(k);
+        const tone = shut ? "var(--ok)" : on ? "var(--crit)" : "var(--line-strong)";
+        return (
+          <line
+            key={k + (on ? "-hot" : "") + (shut ? "-shut" : "")}
+            x1={a.x + 52} y1={a.y} x2={b.x - 54} y2={b.y}
+            stroke={tone} color={tone}
+            strokeWidth={on || shut ? 2.5 : 1.3}
+            strokeDasharray={on || shut ? undefined : "4 4"}
+            markerEnd="url(#ah)"
+            pathLength={on || shut ? 1 : undefined}
+            className={shut ? "edge-shut" : on ? "edge-hot" : undefined}
+            style={on && !shut ? { animationDelay: `${(hopOf.get(k) ?? 0) * 0.35}s` } : undefined}
+          />
+        );
       })}
       {stack.nodes.map((n) => {
         const p = pos.get(n.id)!;
         const on = hot.has(n.id);
+        const shut = shutNode.has(n.id);
         const sel = picked === n.id;
         return (
           <g key={n.id} transform={`translate(${p.x - 52} ${p.y - 24})`} role="button" tabIndex={0} aria-pressed={sel} aria-label={`${TYPE_NAME[n.type]} ${n.label}`} onClick={() => onPick(sel ? null : n.id)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onPick(sel ? null : n.id))} className="cursor-pointer outline-none focus-visible:[&>rect]:stroke-[var(--ink)]">
-            <rect width="104" height="48" rx="6" fill={sel ? "var(--accent-soft)" : "var(--panel)"} stroke={on ? "var(--accent)" : "var(--line-strong)"} strokeWidth={on ? 2 : 1} />
+            <rect width="104" height="48" rx="6" fill={sel ? "var(--accent-soft)" : "var(--panel)"} stroke={shut ? "var(--ok)" : on ? "var(--crit)" : "var(--line-strong)"} strokeWidth={on || shut ? 2 : 1} />
             <text x="52" y="20" textAnchor="middle" fontSize="11" fill="var(--ink)" className="mono">
               {n.label.length > 15 ? n.label.slice(0, 14) + "…" : n.label}
             </text>
@@ -135,6 +162,8 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
   const [picked, setPicked] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const before = useRef<number | null>(null);
+  const beforeChains = useRef<{ id: string; path: string[] }[]>([]);
+  const [closed, setClosed] = useState<string[][]>([]);
   const [undo, setUndo] = useState<{ name: string; id?: string; before: string; after: string }[] | null>(null);
   const [delta, setDelta] = useState<[number, number] | null>(null);
 
@@ -162,6 +191,14 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
     if (run.status === "done" && stack && before.current !== null) {
       setDelta([before.current, stack.score]);
       before.current = null;
+      // Paths that existed before the fix and are gone now snap shut for a moment.
+      const still = new Set(stack.chains.map((c) => c.id));
+      const shut = beforeChains.current.filter((c) => !still.has(c.id)).map((c) => c.path);
+      beforeChains.current = [];
+      if (shut.length) {
+        setClosed(shut);
+        setTimeout(() => setClosed([]), 2600);
+      }
     }
   }, [run.status, stack]);
 
@@ -182,6 +219,7 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
     const patches = patchFor(steps);
     if (!patches.length || !stack) return;
     before.current = stack.score;
+    beforeChains.current = stack.chains.map((c) => ({ id: c.id, path: c.path }));
     for (const p of patches) {
       if (sample) setEdited((e) => ({ ...e, [p.name]: p.after }));
       else if (p.id && !save(p.id, p.after)) {
@@ -297,7 +335,7 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
 
           {stack.nodes.length > 0 && (
             <div className="mt-6 rounded-[8px] border border-line bg-panel p-3">
-              <Graph stack={stack} picked={picked} onPick={setPicked} />
+              <Graph stack={stack} picked={picked} onPick={setPicked} closed={closed} />
               <p className="mt-1 text-[12.5px] text-faint">Choose a box to follow every path through it.</p>
             </div>
           )}

@@ -17,6 +17,8 @@ Live: https://redline-config-auditor.vercel.app (runs in the browser, nothing up
 - Measures itself on /rigor: speed per 1,000 lines, build-stage false alarms, credential precision and recall on synthetic canaries, fix validity, and where the parsers stop (`npm run rigor`)
 - The policy file and inline ignores come from the files being audited. In CI, read `.redline.yaml` from the base branch, or a pull request can switch the check off
 - Baseline: `--write-baseline redline.baseline.json` saves what is known, `--baseline redline.baseline.json` reports and fails only on what is new, so a legacy repo can adopt it. Findings are matched by file, rule and line text, so moving code does not make them new
+- Opens a public GitHub repository by its address: the Dockerfile, Compose, Kubernetes, nginx and sshd files are fetched in the browser, up to 20 files. Only the address goes to GitHub. Private repositories do not work
+- The attack path draws itself hop by hop in red and snaps shut in green when a fix closes it
 - Keyboard triage: J and K move between findings, F applies the fix
 - Takes a `.redline.yaml` and inline `# redline-ignore: RULE reason="..."`
 

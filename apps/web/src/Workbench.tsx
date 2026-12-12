@@ -4,6 +4,7 @@ import { audit, detect, diffLines, fix, KIND_NAME, RULE, SEVERITY_RANK, unifiedD
 import { highlight, TOK_COLOR } from "./highlight";
 import { addFile, download, findFile, lastSaveFailed, MAX_FILE, removeFile, resetSample, saveText, SEV_CLASS, SEV_COLOR, useFiles, type WorkFile } from "./lib";
 import { isBinary } from "./shape";
+import { fetchRepo, GithubError, parseRepo } from "./github";
 import { Bench } from "./pages/Bench";
 import { RigorPage } from "./pages/Rigor";
 import { Rulebook } from "./pages/Rulebook";
@@ -533,6 +534,9 @@ export function Workbench() {
   const [jump, setJump] = useState<{ fileId: string; line: number; n: number } | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: { id: string; text: string; after: string } } | null>(null);
   const [newName, setNewName] = useState<string | null>(null);
+  const [gh, setGh] = useState<string | null>(null);
+  const [ghState, setGhState] = useState<{ busy: boolean; done: number; of: number; error?: string; note?: string }>({ busy: false, done: 0, of: 0 });
+  const ghAbort = useRef<AbortController | null>(null);
   const [dropping, setDropping] = useState(false);
   const [skipped, setSkipped] = useState<string[]>([]);
   const upload = useRef<HTMLInputElement>(null);
@@ -660,6 +664,37 @@ export function Workbench() {
     setSkipped([...skip, ...all.slice(20).map((f) => `${f.name} (over 20 files)`)]);
     if (last) open(last.id);
   }
+  async function fromGithub(input: string) {
+    const repo = parseRepo(input);
+    if (!repo) {
+      setGhState({ busy: false, done: 0, of: 0, error: "Use a link like github.com/owner/repo, optionally ending in /tree/branch/folder." });
+      return;
+    }
+    const ctl = new AbortController();
+    ghAbort.current = ctl;
+    setGhState({ busy: true, done: 0, of: 0 });
+    try {
+      const got = await fetchRepo(repo, ctl.signal, (done, of) => setGhState({ busy: true, done, of }));
+      if (!got.files.length) {
+        setGhState({ busy: false, done: 0, of: 0, error: "No Dockerfile, Compose, Kubernetes, nginx or sshd files were found there." });
+        return;
+      }
+      let last: WorkFile | undefined;
+      const skip = [...got.skipped];
+      for (const f of got.files) {
+        const added = addFile(f.name, f.text);
+        if (added) last = added;
+        else skip.push(`${f.name} (browser storage full)`);
+      }
+      setSkipped(skip);
+      if (last) open(last.id);
+      setGhState({ busy: false, done: 0, of: 0, note: `Opened ${got.files.length} file${got.files.length === 1 ? "" : "s"} from ${repo.owner}/${repo.name}${got.truncated ? ". The repository is large, so GitHub's list was cut short" : ""}.` });
+      setGh(null);
+    } catch (e) {
+      if ((e as Error).name === "AbortError") setGhState({ busy: false, done: 0, of: 0 });
+      else setGhState({ busy: false, done: 0, of: 0, error: e instanceof GithubError ? e.message : "That did not work." });
+    }
+  }
   const hasFiles = (e: DragEvent) => [...e.dataTransfer.types].includes("Files");
   async function onDrop(e: DragEvent) {
     if (!hasFiles(e)) return;
@@ -746,6 +781,35 @@ export function Workbench() {
                 + New file
               </button>
             )}
+            {gh !== null ? (
+              <form
+                className="flex shrink-0 items-center gap-1"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void fromGithub(gh);
+                }}
+              >
+                <input autoFocus className="field mono h-8 w-64 text-[12.5px]" placeholder="github.com/owner/repo" value={gh} onChange={(e) => setGh(e.target.value)} aria-label="Public GitHub repository" disabled={ghState.busy} />
+                {ghState.busy ? (
+                  <button type="button" className="h-8 rounded-[6px] px-2.5 text-[12.5px] text-muted hover:bg-panel-2 hover:text-ink" onClick={() => ghAbort.current?.abort()}>
+                    Cancel {ghState.of ? `${ghState.done}/${ghState.of}` : ""}
+                  </button>
+                ) : (
+                  <>
+                    <button type="submit" className="h-8 rounded-[6px] px-2.5 text-[12.5px] text-ink hover:bg-panel-2">
+                      Fetch
+                    </button>
+                    <button type="button" className="h-8 rounded-[6px] px-2 text-[12.5px] text-muted hover:bg-panel-2 hover:text-ink" onClick={() => setGh(null)}>
+                      Close
+                    </button>
+                  </>
+                )}
+              </form>
+            ) : (
+              <button className="h-8 shrink-0 rounded-[6px] px-2.5 text-[12.5px] text-muted hover:bg-panel-2 hover:text-ink" onClick={() => (setGhState({ busy: false, done: 0, of: 0 }), setGh(""))} aria-label="Open a public GitHub repository" title="Sends only the repository address to GitHub, to fetch its public files">
+                From GitHub…
+              </button>
+            )}
             <button className="h-8 shrink-0 rounded-[6px] px-2.5 text-[12.5px] text-muted hover:bg-panel-2 hover:text-ink" onClick={() => upload.current?.click()} aria-label="Open files from your computer" title="Files stay in this browser">
               Open files…
             </button>
@@ -755,6 +819,16 @@ export function Workbench() {
         {lastSaveFailed() && (
           <p className="mb-2 rounded-[6px] border border-[var(--crit)] px-3 py-2 text-[13px] text-[var(--crit)]" role="alert">
             Not saved: this browser's storage is full or blocked. Changes will be lost when you close the page, so download the files you want to keep.
+          </p>
+        )}
+        {ghState.error && (
+          <p className="mb-2 rounded-[6px] border border-[var(--crit)] px-3 py-2 text-[13px] text-[var(--crit)]" role="alert">
+            {ghState.error}
+          </p>
+        )}
+        {ghState.note && (
+          <p className="mb-2 text-[13px] text-muted" role="status">
+            {ghState.note} Only the repository address was sent to GitHub.
           </p>
         )}
         {skipped.length > 0 && (

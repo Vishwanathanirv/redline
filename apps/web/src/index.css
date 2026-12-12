@@ -271,7 +271,27 @@ body {
 .pop {
   animation: pop 0.12s ease-out;
 }
+/* The attack path draws itself hop by hop in red, and snaps shut in green when a fix closes it. */
+@keyframes draw {
+  from { stroke-dashoffset: 1; stroke-dasharray: 1; }
+  to { stroke-dashoffset: 0; stroke-dasharray: 1; }
+}
+@keyframes snap {
+  0% { stroke-width: 7; opacity: 0.5; }
+  100% { stroke-width: 2.5; opacity: 1; }
+}
+.edge-hot {
+  stroke-dasharray: 1;
+  animation: draw 0.35s ease-out both;
+}
+.edge-shut {
+  animation: snap 0.5s ease-out both;
+}
 @media (prefers-reduced-motion: reduce) {
+  .edge-hot,
+  .edge-shut {
+    animation: none;
+  }
   .pop {
     animation: none;
   }
