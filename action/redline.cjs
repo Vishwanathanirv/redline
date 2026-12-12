@@ -9398,6 +9398,52 @@ function minimalCut(chains, reports, max = 3) {
   return { cut, broken: done.size };
 }
 
+// ../core/src/baseline.ts
+var norm = (s) => s.replace(/\s+/g, " ").trim();
+function prints(stack, files) {
+  const seen = /* @__PURE__ */ new Map();
+  const out = [];
+  for (const r of stack.reports) {
+    const lines = (files.find((f) => f.name === r.name)?.text ?? "").split(/\r?\n/);
+    r.findings.forEach((f, i) => {
+      const base2 = `${r.name.replace(/\\/g, "/")}|${f.rule}|${norm(lines[f.line - 1] ?? "")}`;
+      const n = (seen.get(base2) ?? 0) + 1;
+      seen.set(base2, n);
+      out.push({ finding: [r.name, i], key: `${base2}|${n}` });
+    });
+  }
+  for (const c2 of stack.chains) out.push({ chain: c2.id, key: `chain|${c2.kind}|${c2.hops.map((h) => norm(h.label)).join(">")}` });
+  return out;
+}
+function makeBaseline(stack, files) {
+  return { version: 1, items: [...new Set(prints(stack, files).map((p) => p.key))].sort() };
+}
+function parseBaseline(text2) {
+  let v;
+  try {
+    v = JSON.parse(text2);
+  } catch {
+    throw new Error("The baseline is not valid JSON.");
+  }
+  const b = v;
+  if (b?.version !== 1 || !Array.isArray(b.items) || b.items.some((x) => typeof x !== "string")) throw new Error("The baseline is not a Redline baseline (version 1).");
+  return b;
+}
+function applyBaseline(stack, files, baseline) {
+  const known = new Set(baseline.items);
+  const drop = /* @__PURE__ */ new Set();
+  const dropChain = /* @__PURE__ */ new Set();
+  for (const p of prints(stack, files)) {
+    if (!known.has(p.key)) continue;
+    if (p.finding) drop.add(`${p.finding[0]}#${p.finding[1]}`);
+    else dropChain.add(p.chain);
+  }
+  const reports = stack.reports.map((r) => ({ ...r, findings: r.findings.filter((_, i) => !drop.has(`${r.name}#${i}`)) }));
+  const chains = stack.chains.filter((c2) => !dropChain.has(c2.id));
+  const { cut, broken } = minimalCut(chains, reports);
+  return { stack: { ...stack, reports, chains, cut, broken }, known: drop.size + dropChain.size };
+}
+
 // ../core/src/verify.ts
 function verifyCommands(kind, name) {
   const f = /^[\w./@:+-]+$/.test(name) ? name : `'${name.replace(/'/g, "'\\''")}'`;
@@ -9501,6 +9547,8 @@ Options:
   --output <file>              Write the report to a file instead of the terminal
   --fail-on <severity>         Exit with code 1 if anything this severe or worse is found:
                                low, medium, high (default; or the policy's failOn), critical, or never
+  --write-baseline <file>      Save what is found now as known, then exit 0
+  --baseline <file>            Report and fail only on what is not in that file
   --fix                        Apply the safe automatic fixes to the files in place
   --diff                       Print the fixes as a patch instead of applying them
   -h, --help                   Show this help
@@ -9556,7 +9604,7 @@ function main(argv = process.argv.slice(2)) {
   const { values, positionals } = (0, import_node_util.parseArgs)({
     args: argv,
     allowPositionals: true,
-    options: { format: { type: "string", default: "text" }, output: { type: "string" }, policy: { type: "string" }, "fail-on": { type: "string" }, fix: { type: "boolean" }, diff: { type: "boolean" }, help: { type: "boolean", short: "h" } }
+    options: { format: { type: "string", default: "text" }, output: { type: "string" }, policy: { type: "string" }, "fail-on": { type: "string" }, baseline: { type: "string" }, "write-baseline": { type: "string" }, fix: { type: "boolean" }, diff: { type: "boolean" }, help: { type: "boolean", short: "h" } }
   });
   if (values.help) {
     process.stdout.write(HELP);
@@ -9595,7 +9643,19 @@ function main(argv = process.argv.slice(2)) {
     }
     stackFiles.push({ name, text: text2 });
   }
-  const stack = analyzeStack(stackFiles, { policy });
+  let stack = analyzeStack(stackFiles, { policy });
+  if (values["write-baseline"]) {
+    (0, import_node_fs.writeFileSync)(values["write-baseline"], JSON.stringify(makeBaseline(stack, stackFiles), null, 2) + "\n");
+    process.stderr.write(`redline: saved ${makeBaseline(stack, stackFiles).items.length} known items to ${values["write-baseline"]}
+`);
+    return 0;
+  }
+  if (values.baseline) {
+    const b = applyBaseline(stack, stackFiles, parseBaseline((0, import_node_fs.readFileSync)(values.baseline, "utf8")));
+    stack = b.stack;
+    process.stderr.write(`redline: ${b.known} known item${b.known === 1 ? "" : "s"} left out (${values.baseline})
+`);
+  }
   const reports = stack.reports;
   const out = values.diff ? patches.join("") : values.format === "json" ? JSON.stringify({ score: stack.score, grade: stack.grade, files: reports.map(({ name, kind, grade: grade2, score, errors, findings, suppressed }) => ({ name, kind, grade: grade2, score, errors, accepted: suppressed ?? [], findings: findings.map(({ edits, ...f }) => ({ ...f, title: RULE[f.rule].title, fixable: !!edits?.length })) })), chains: stack.chains.map(({ breakSets: _b, ...ch }) => ch), fixFirst: stack.cut }, null, 2) + "\n" : values.format === "sarif" ? JSON.stringify(sarifFor(stack, stackFiles), null, 2) + "\n" : values.format === "markdown" ? toMarkdown(stack, stackFiles) : text(stack);
   if (values.output) (0, import_node_fs.writeFileSync)(values.output, out);

@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { analyzeStack, applyEdits, audit, SAMPLES, scanSecrets, STACKS, type Kind } from "../packages/core/src/index";
 import { PLATFORM_KIND, type KicsQuery } from "../bench/sources";
 import { FIXTURES } from "../packages/core/test/fixtures";
+import { CHAIN_CASES } from "../packages/core/test/chains-corpus";
 
 const ROOT = join(import.meta.dirname, "..", "bench");
 const manifest = JSON.parse(readFileSync(join(ROOT, "fixtures", "manifest.json"), "utf8")) as { cases: { source: "kics" | "gixy"; file: string; platform?: KicsQuery["platform"] }[] };
@@ -171,6 +172,22 @@ for (const f of corpus) {
   }
 }
 
+// 4b. Chains: hand-labelled stacks, labels written from the definitions before the engine was run.
+const kinds = ["host-escape", "internet-to-data", "bastion-pivot", "rbac-pivot"] as const;
+const chainStats = kinds.map((k) => {
+  let tp = 0;
+  let fp = 0;
+  let fn = 0;
+  for (const c of CHAIN_CASES) {
+    const got = new Set(analyzeStack(c.files).chains.map((x) => x.kind));
+    const want = c.expect.includes(k);
+    if (got.has(k) && want) tp++;
+    else if (got.has(k)) fp++;
+    else if (want) fn++;
+  }
+  return { kind: k, tp, fp, fn };
+});
+
 // 5. The same input gives the same chains.
 const stable = STACKS.every((s) => JSON.stringify(analyzeStack(s.files)) === JSON.stringify(analyzeStack(s.files)));
 
@@ -184,6 +201,7 @@ const limits = [
   { text: "sshd Match blocks are listed, but the effective setting for one user or address is not computed." },
   { text: "Chains follow names: proxy_pass hosts against service names, shared Compose networks, Kubernetes selectors. A hostname that only resolves through DNS outside the files is not followed." },
   { text: "Kubernetes: one NetworkPolicy anywhere in the files is taken to limit traffic in every namespace, so data-store chains are not raised. That is generous and can hide a real path." },
+  { text: "The chain test set is small and was written by the author of the linker, from the written definition of each chain. It shows the linker does what it was built to do on clear cases, not how often it is right on a real company's files." },
   { text: "Credentials are found by shape and by randomness next to a secret-like name. A secret with a plain-word value or an unusual format is not found." },
 ];
 
@@ -195,6 +213,7 @@ const out = {
   multiStage: { variants: multi, withoutFalseAlarm: multiClean, controls, controlsCaught },
   credentials: { positives: tp + fn, found: tp, missed: fn, lookalikes: fp + tn, falseAlarms: fp, byKind, seeded: true },
   fixes: { offered, removed, readable, files: corpus.length },
+  chains: { cases: CHAIN_CASES.length, byKind: chainStats },
   deterministic: stable,
   limits,
 };

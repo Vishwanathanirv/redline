@@ -1,50 +1,50 @@
 {
-  "generatedAt": "2026-12-12T06:19:09.039Z",
+  "generatedAt": "2026-12-12T06:30:25.505Z",
   "speed": [
     {
       "kind": "dockerfile",
       "files": 32,
       "lines": 357,
-      "msPer1000Lines": 7.344
+      "msPer1000Lines": 7.369
     },
     {
       "kind": "compose",
       "files": 21,
       "lines": 284,
-      "msPer1000Lines": 36.525
+      "msPer1000Lines": 38.655
     },
     {
       "kind": "kubernetes",
       "files": 53,
       "lines": 1837,
-      "msPer1000Lines": 26.494
+      "msPer1000Lines": 26.876
     },
     {
       "kind": "nginx",
       "files": 84,
       "lines": 548,
-      "msPer1000Lines": 12.593
+      "msPer1000Lines": 10.836
     }
   ],
   "synthetic": {
     "lines": 8000,
-    "ms": 193.05
+    "ms": 184.03
   },
   "stacks": [
     {
       "stack": "Vulnerable SaaS stack",
       "files": 3,
-      "ms": 7.72
+      "ms": 7.83
     },
     {
       "stack": "Kubernetes host-escape cluster",
       "files": 2,
-      "ms": 4.74
+      "ms": 4.66
     },
     {
       "stack": "Hardened CIS baseline",
       "files": 3,
-      "ms": 3.11
+      "ms": 4.67
     }
   ],
   "multiStage": {
@@ -114,6 +114,35 @@
     "readable": 92,
     "files": 44
   },
+  "chains": {
+    "cases": 14,
+    "byKind": [
+      {
+        "kind": "host-escape",
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "kind": "internet-to-data",
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "kind": "bastion-pivot",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "kind": "rbac-pivot",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    ]
+  },
   "deterministic": true,
   "limits": [
     {
@@ -135,6 +164,9 @@
     },
     {
       "text": "Kubernetes: one NetworkPolicy anywhere in the files is taken to limit traffic in every namespace, so data-store chains are not raised. That is generous and can hide a real path."
+    },
+    {
+      "text": "The chain test set is small and was written by the author of the linker, from the written definition of each chain. It shows the linker does what it was built to do on clear cases, not how often it is right on a real company's files."
     },
     {
       "text": "Credentials are found by shape and by randomness next to a secret-like name. A secret with a plain-word value or an unusual format is not found."

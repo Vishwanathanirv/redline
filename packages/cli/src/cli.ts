@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { analyzeStack, applyEdits, detect, EMPTY_POLICY, fix, KIND_NAME, NOT_CONFIG, parsePolicy, RULE, SEVERITY_RANK, sarifFor, toMarkdown, unifiedDiff, type FileReport, type Policy, type Severity, type StackFile, type StackReport } from "@redline/core";
+import { analyzeStack, applyBaseline, applyEdits, makeBaseline, parseBaseline, detect, EMPTY_POLICY, fix, KIND_NAME, NOT_CONFIG, parsePolicy, RULE, SEVERITY_RANK, sarifFor, toMarkdown, unifiedDiff, type FileReport, type Policy, type Severity, type StackFile, type StackReport } from "@redline/core";
 
 const HELP = `Redline: audits Dockerfiles, Docker Compose, Kubernetes, nginx and sshd configs.
 
@@ -16,6 +16,8 @@ Options:
   --output <file>              Write the report to a file instead of the terminal
   --fail-on <severity>         Exit with code 1 if anything this severe or worse is found:
                                low, medium, high (default; or the policy's failOn), critical, or never
+  --write-baseline <file>      Save what is found now as known, then exit 0
+  --baseline <file>            Report and fail only on what is not in that file
   --fix                        Apply the safe automatic fixes to the files in place
   --diff                       Print the fixes as a patch instead of applying them
   -h, --help                   Show this help
@@ -76,7 +78,7 @@ export function main(argv = process.argv.slice(2)): number {
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
-    options: { format: { type: "string", default: "text" }, output: { type: "string" }, policy: { type: "string" }, "fail-on": { type: "string" }, fix: { type: "boolean" }, diff: { type: "boolean" }, help: { type: "boolean", short: "h" } },
+    options: { format: { type: "string", default: "text" }, output: { type: "string" }, policy: { type: "string" }, "fail-on": { type: "string" }, baseline: { type: "string" }, "write-baseline": { type: "string" }, fix: { type: "boolean" }, diff: { type: "boolean" }, help: { type: "boolean", short: "h" } },
   });
   if (values.help) {
     process.stdout.write(HELP);
@@ -117,7 +119,17 @@ export function main(argv = process.argv.slice(2)): number {
     }
     stackFiles.push({ name, text });
   }
-  const stack = analyzeStack(stackFiles, { policy });
+  let stack = analyzeStack(stackFiles, { policy });
+  if (values["write-baseline"]) {
+    writeFileSync(values["write-baseline"], JSON.stringify(makeBaseline(stack, stackFiles), null, 2) + "\n");
+    process.stderr.write(`redline: saved ${makeBaseline(stack, stackFiles).items.length} known items to ${values["write-baseline"]}\n`);
+    return 0;
+  }
+  if (values.baseline) {
+    const b = applyBaseline(stack, stackFiles, parseBaseline(readFileSync(values.baseline, "utf8")));
+    stack = b.stack;
+    process.stderr.write(`redline: ${b.known} known item${b.known === 1 ? "" : "s"} left out (${values.baseline})\n`);
+  }
   const reports: FileReport[] = stack.reports;
 
   const out = values.diff ? patches.join("") : values.format === "json" ? JSON.stringify({ score: stack.score, grade: stack.grade, files: reports.map(({ name, kind, grade, score, errors, findings, suppressed }) => ({ name, kind, grade, score, errors, accepted: suppressed ?? [], findings: findings.map(({ edits, ...f }) => ({ ...f, title: RULE[f.rule].title, fixable: !!edits?.length })) })), chains: stack.chains.map(({ breakSets: _b, ...ch }) => ch), fixFirst: stack.cut }, null, 2) + "\n" : values.format === "sarif" ? JSON.stringify(sarifFor(stack, stackFiles), null, 2) + "\n" : values.format === "markdown" ? toMarkdown(stack, stackFiles) : text(stack);

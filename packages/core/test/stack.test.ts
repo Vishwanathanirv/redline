@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { analyzeStack, applyEdits, applyPolicy, csvCell, toCsv, fix, STACKS, audit, EMPTY_POLICY, inlineIgnores, minimalCut, parsePolicy, sarifFor, scanSecrets, toMarkdown, verifyCommands, type StackFile } from "../src";
 import { FIXTURES } from "./fixtures";
+import { CHAIN_CASES } from "./chains-corpus";
+import { applyBaseline, makeBaseline, parseBaseline } from "../src";
 
 const NGINX = (extra = "", tls = false) => `http {
     server_tokens off;
@@ -366,5 +368,40 @@ describe("review fixes", () => {
     ];
     const n = analyzeStack(files).chains.filter((c) => c.kind === "internet-to-data").length;
     expect(n).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("labelled chain cases", () => {
+  for (const c of CHAIN_CASES) {
+    it(c.name, () => {
+      const got = [...new Set(analyzeStack(c.files).chains.map((x) => x.kind))].sort();
+      expect(got).toEqual([...c.expect].sort());
+    });
+  }
+});
+
+describe("baseline", () => {
+  const files = STACKS.find((s) => s.id === "vulnerable-saas")!.files;
+  it("hides what is known and shows what is new", () => {
+    const stack = analyzeStack(files);
+    const base = makeBaseline(stack, files);
+    const same = applyBaseline(stack, files, base);
+    expect(same.stack.chains).toEqual([]);
+    expect(same.stack.reports.every((r) => r.findings.length === 0)).toBe(true);
+    // A new problem is still reported.
+    const more = files.map((f) => (f.name === "docker-compose.yml" ? { ...f, text: f.text + "  extra:\n    image: extra\n    privileged: true\n" } : f));
+    const after = applyBaseline(analyzeStack(more), more, base);
+    expect(after.stack.reports.flatMap((r) => r.findings).length).toBeGreaterThan(0);
+  });
+  it("does not mistake an old finding for a new one when lines move", () => {
+    const stack = analyzeStack(files);
+    const base = makeBaseline(stack, files);
+    const shifted = files.map((f) => ({ ...f, text: "# a comment added at the top\n" + f.text }));
+    const left = applyBaseline(analyzeStack(shifted), shifted, base).stack;
+    expect(left.reports.flatMap((r) => r.findings).length).toBe(0);
+  });
+  it("rejects a file that is not a baseline", () => {
+    expect(() => parseBaseline("{}")).toThrow();
+    expect(() => parseBaseline("nope")).toThrow();
   });
 });

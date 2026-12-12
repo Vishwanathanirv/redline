@@ -82,3 +82,15 @@ test("fits a phone without sideways scrolling", async ({ page }) => {
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   expect(wide).toBe(false);
 });
+
+test("fixes on the attack paths page can be undone", async ({ page }) => {
+  await page.goto("/stack#s=vulnerable-saas");
+  const score = page.getByTestId("score");
+  const first = (await score.innerText()).match(/\d+/)![0];
+  await page.getByRole("button", { name: /^Apply \d+ fix/ }).click();
+  await expect(page.getByText(/^Applied /)).toBeVisible();
+  await expect(score).not.toContainText(first, { timeout: 10000 });
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText("Undone.")).toBeVisible();
+  await expect(score).toContainText(first, { timeout: 10000 });
+});

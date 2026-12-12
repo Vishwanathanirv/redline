@@ -5,6 +5,7 @@ export { diffLines, unifiedDiff, type DiffLine } from "./diff";
 export { toSarif } from "./sarif";
 export { SAMPLES, type Sample } from "./samples";
 export { entropy, mask, redact, scanSecrets, type SecretHit } from "./credscan";
+export { applyBaseline, makeBaseline, parseBaseline, type Baseline } from "./baseline";
 export { analyzeStack, minimalCut, pivotScore, type Chain, type ChainKind, type CutStep, type GEdge, type GNode, type Hop, type Link, type StackFile, type StackReport } from "./stack";
 export { applyPolicy, DEFAULT_POLICY_TEXT, EMPTY_POLICY, failing, inlineIgnores, parsePolicy, type Policy } from "./policy";
 export { verifyCommands } from "./verify";

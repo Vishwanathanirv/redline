@@ -9,6 +9,7 @@ type Rigor = {
   multiStage: { variants: number; withoutFalseAlarm: number; controls: number; controlsCaught: number };
   credentials: { positives: number; found: number; missed: number; lookalikes: number; falseAlarms: number; byKind: { kind: string; found: number; total: number }[] };
   fixes: { offered: number; removed: number; readable: number; files: number };
+  chains: { cases: number; byKind: { kind: string; tp: number; fp: number; fn: number }[] };
   deterministic: boolean;
   limits: { text: string; probed?: string }[];
 };
@@ -110,7 +111,31 @@ export function RigorPage() {
         </tbody>
       </table>
 
-      <Heading n={5}>Where it stops</Heading>
+      <Heading n={5}>Attack chains</Heading>
+      <p className="mt-3 max-w-3xl text-[14px] leading-relaxed text-muted">{r.chains.cases} small stacks, labelled by hand from the written definition of each chain, with look-alikes that must not link: a database password from a file, nginx on localhost only, a database on another network, a hardened SSH server. The set is small and written by the author of the linker.</p>
+      <table className="mono mt-3 w-full max-w-2xl text-[13.5px]">
+        <caption className="sr-only">Chain results by kind</caption>
+        <thead>
+          <tr className="border-b border-[var(--line-strong)] text-left text-[11px] uppercase tracking-[0.12em]">
+            <th className="py-1.5 pr-3 font-bold">Chain</th>
+            <th className="py-1.5 pr-3 text-right font-bold">Found</th>
+            <th className="py-1.5 pr-3 text-right font-bold">Missed</th>
+            <th className="py-1.5 text-right font-bold">Wrongly raised</th>
+          </tr>
+        </thead>
+        <tbody>
+          {r.chains.byKind.map((k) => (
+            <tr key={k.kind} className="border-b border-line">
+              <td className="py-1.5 pr-3">{k.kind}</td>
+              <td className="py-1.5 pr-3 text-right tabular-nums">{k.tp}</td>
+              <td className="py-1.5 pr-3 text-right tabular-nums">{k.fn}</td>
+              <td className="py-1.5 text-right tabular-nums">{k.fp}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <Heading n={6}>Where it stops</Heading>
       <ul className="mt-3 space-y-3 text-[14.5px] leading-relaxed">
         {r.limits.map((l) => (
           <li key={l.text}>

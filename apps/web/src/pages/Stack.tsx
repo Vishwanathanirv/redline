@@ -135,10 +135,12 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
   const [picked, setPicked] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const before = useRef<number | null>(null);
+  const [undo, setUndo] = useState<{ name: string; id?: string; before: string; after: string }[] | null>(null);
   const [delta, setDelta] = useState<[number, number] | null>(null);
 
   useEffect(() => {
     setEdited({});
+    setUndo(null);
     setPicked(null);
     setDelta(null);
     if (sample) history.replaceState(null, "", `#s=${sample.id}`);
@@ -188,7 +190,24 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
         return;
       }
     }
+    setUndo(patches);
     setNote(`Applied ${label}.`);
+  };
+  /** Puts the files back, but only those still exactly as the fix left them. */
+  const revert = () => {
+    if (!undo) return;
+    let kept = 0;
+    for (const p of undo) {
+      const now = files.find((f) => f.name === p.name)?.text;
+      if (now !== p.after) {
+        kept++;
+        continue;
+      }
+      if (sample) setEdited((e) => ({ ...e, [p.name]: p.before }));
+      else if (p.id) save(p.id, p.before);
+    }
+    setUndo(null);
+    setNote(kept ? `Undone, except ${kept} file${kept === 1 ? "" : "s"} you changed since.` : "Undone.");
   };
 
   const ownedBy = (name: string) => files.find((f) => f.name === name)?.id;
@@ -452,6 +471,11 @@ export function StackView({ workspace, save, jump }: { workspace: WorkFile[]; sa
       {note && (
         <p className="mt-4 text-[13px] text-muted" role="status">
           {note}
+          {undo && (
+            <button className="ml-3 font-semibold text-accent underline-offset-2 hover:underline" onClick={revert}>
+              Undo
+            </button>
+          )}
         </p>
       )}
     </div>
