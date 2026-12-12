@@ -99,7 +99,7 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
-for (const path of ["/", "/?file=sample:nginx/shop.conf", "/rules", "/bench", "/use"]) {
+for (const path of ["/", "/?file=sample:nginx/shop.conf", "/rules", "/bench", "/use", "/stack#s=vulnerable-saas", "/stack#s=hardened-baseline"]) {
   test(`no accessibility violations on ${path}`, async ({ page }) => {
     const { default: AxeBuilder } = await import("@axe-core/playwright");
     await page.goto(path);

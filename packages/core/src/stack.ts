@@ -1,5 +1,5 @@
 import type { Node, Pair, YAMLMap } from "yaml";
-import { audit, detect, grade } from "./audit";
+import { audit, detect, stackGrade } from "./audit";
 import { SECRET_KEY, looksLiteral } from "./compose";
 import { commandOf, envOf, escalates, openStore, rbacRules, sensitive, storeOf, STORE_NAME, type RbacRule, type Store } from "./more";
 import { parseNginx, walk, type Directive } from "./nginx";
@@ -438,7 +438,7 @@ export function analyzeStack(files: StackFile[], opts: { reports?: FileReport[];
   chains.splice(0, chains.length, ...chains.filter((c) => !hidden(c)));
   const { cut, broken } = minimalCut(chains, reports);
   const all: Finding[] = [...reports.flatMap((r) => r.findings), ...chains.map((c) => ({ rule: c.id, severity: c.severity, line: 0, message: c.title }))];
-  return { reports, chains, nodes: [...nodes.values()], edges, cut, broken, ...grade(all) };
+  return { reports, chains, nodes: [...nodes.values()], edges, cut, broken, ...stackGrade(all) };
 }
 
 /** True when `f` has a fix Redline can apply. */

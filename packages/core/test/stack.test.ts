@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeStack, applyEdits, applyPolicy, audit, EMPTY_POLICY, inlineIgnores, minimalCut, parsePolicy, sarifFor, scanSecrets, toMarkdown, verifyCommands, type StackFile } from "../src";
+import { analyzeStack, applyEdits, applyPolicy, csvCell, toCsv, fix, STACKS, audit, EMPTY_POLICY, inlineIgnores, minimalCut, parsePolicy, sarifFor, scanSecrets, toMarkdown, verifyCommands, type StackFile } from "../src";
 import { FIXTURES } from "./fixtures";
 
 const NGINX = (extra = "", tls = false) => `http {
@@ -283,5 +283,30 @@ describe("multi-stage Dockerfile", () => {
     const text = "FROM node:20.11-alpine AS builder\nUSER root\nRUN apk add --no-cache curl\nWORKDIR /app\nCOPY . .\nRUN npm ci && npm run build\n\nFROM gcr.io/distroless/nodejs20-debian12:nonroot\nCOPY --from=builder /app/dist /app\nUSER nonroot\nCMD [\"/app/server.js\"]\n";
     const r = audit("Dockerfile", text);
     expect(r.findings.map((x) => x.rule)).toEqual([]);
+  });
+});
+
+describe("csv export", () => {
+  it("turns formula prefixes into plain text and quotes commas", () => {
+    expect(csvCell("=HYPERLINK(\"x\")")).toBe("\"'=HYPERLINK(\"\"x\"\")\"");
+    for (const p of ["+1", "-1", "@a", "\tx"]) expect(csvCell(p).replace(/^"/, "")[0]).toBe("'");
+    expect(csvCell("a,b")).toBe('"a,b"');
+    expect(csvCell("plain")).toBe("plain");
+  });
+  it("masks credentials in the rows", () => {
+    const files = [{ name: "=cmd.yaml", text: "services:\n  a:\n    image: x:1\n    environment:\n      - K=AKIAIOSFODNN7EXAMPLE\n" }];
+    const csv = toCsv(analyzeStack(files), files);
+    expect(csv).not.toContain("AKIAIOSFODNN7EXAMPLE");
+    expect(csv).toContain("'=cmd.yaml");
+  });
+});
+
+describe("stack score", () => {
+  it("rises with every fix, even on a stack with many findings", () => {
+    const files = STACKS.find((s) => s.id === "vulnerable-saas")!.files;
+    const before = analyzeStack(files);
+    expect(before.score).toBeGreaterThan(0);
+    const fixed = files.map((x) => ({ ...x, text: fix(x.name, x.text).text }));
+    expect(analyzeStack(fixed).score).toBeGreaterThan(before.score);
   });
 });

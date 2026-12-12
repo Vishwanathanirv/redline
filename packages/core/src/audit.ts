@@ -37,6 +37,20 @@ export function detect(name: string, text: string): Kind | null {
 
 const WEIGHT: Record<Severity, number> = { critical: 30, high: 12, medium: 5, low: 1 };
 
+/** The total weight of a set of findings. */
+export const penalty = (findings: Finding[]): number => findings.reduce((s, f) => s + WEIGHT[f.severity], 0);
+
+/**
+ * The score for a whole stack. Unlike a single file's, it never sits at zero: every fix moves it,
+ * so a stack with dozens of findings still shows progress as they are closed.
+ */
+export function stackGrade(findings: Finding[]): { score: number; grade: FileReport["grade"] } {
+  const score = Math.round(100 / (1 + penalty(findings) / 60));
+  const critical = findings.some((f) => f.severity === "critical");
+  const g = score >= 90 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : score >= 40 ? "D" : "F";
+  return { score, grade: critical && "ABC".includes(g) ? "D" : g };
+}
+
 /** 100 minus a weight per finding. Any critical caps the grade at D: one is enough to lose the host. */
 export function grade(findings: Finding[]): { score: number; grade: FileReport["grade"] } {
   const score = Math.max(0, 100 - findings.reduce((s, f) => s + WEIGHT[f.severity], 0));

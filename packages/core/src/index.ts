@@ -8,4 +8,5 @@ export { entropy, mask, redact, scanSecrets, type SecretHit } from "./secrets";
 export { analyzeStack, minimalCut, pivotScore, type Chain, type ChainKind, type CutStep, type GEdge, type GNode, type Hop, type Link, type StackFile, type StackReport } from "./stack";
 export { applyPolicy, DEFAULT_POLICY_TEXT, EMPTY_POLICY, failing, inlineIgnores, parsePolicy, type Policy } from "./policy";
 export { verifyCommands } from "./verify";
-export { makeScrub, sarifFor, toMarkdown } from "./report";
+export { csvCell, makeScrub, sarifFor, toCsv, toMarkdown } from "./report";
+export { STACKS, type SampleStack } from "./stacks";

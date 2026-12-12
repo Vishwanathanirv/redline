@@ -1,0 +1,59 @@
+import { expect, test } from "@playwright/test";
+
+test("an example stack shows its chains with the exact hops", async ({ page }) => {
+  await page.goto("/stack");
+  await page.getByRole("button", { name: /Vulnerable SaaS stack/ }).click();
+  await expect(page.getByText("Internet to PostgreSQL through api")).toBeVisible();
+  await expect(page.getByText("nginx:80 is open to the internet with no rate limit and no TLS").first()).toBeVisible();
+  await expect(page.getByText("Bastion pivot through SSH")).toBeVisible();
+  await expect(page.getByTestId("score")).toContainText("grade F");
+});
+
+test("choosing a box follows its paths, and one fix breaks the chain", async ({ page }) => {
+  await page.goto("/stack#s=vulnerable-saas");
+  await page.getByRole("button", { name: "Entry point nginx:80" }).click();
+  await expect(page.getByText("One change that breaks it:").first()).toBeVisible();
+});
+
+test("applying the fix-first list raises the score and the fixes are checked again", async ({ page }) => {
+  await page.goto("/stack#s=vulnerable-saas");
+  const score = async () => Number((await page.getByTestId("score").innerText()).match(/^\d+/)![0]);
+  await expect(page.getByTestId("score")).toBeVisible();
+  const before = await score();
+  await page.getByRole("button", { name: /^Apply \d+ fix/ }).click();
+  await expect(page.getByText(/^Score \d+ to \d+$/)).toBeVisible();
+  expect(await score()).toBeGreaterThan(before);
+});
+
+test("the hardened baseline has nothing to report", async ({ page }) => {
+  await page.goto("/stack#s=hardened-baseline");
+  await expect(page.getByTestId("score")).toContainText("100");
+  await expect(page.getByText("No finding links to another")).toBeVisible();
+});
+
+test("exports download, and your own files never go into a link", async ({ page }) => {
+  await page.goto("/stack#s=vulnerable-saas");
+  const dl = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Markdown report" }).click();
+  expect((await dl).suggestedFilename()).toBe("redline-report.md");
+  const zip = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Hardened bundle (.zip)" }).click();
+  expect((await zip).suggestedFilename()).toBe("redline-hardened.zip");
+  await page.getByRole("button", { name: /^Your files/ }).click();
+  await expect(page.getByRole("button", { name: "Copy link to this example" })).toHaveCount(0);
+  expect(page.url()).not.toContain("#s=");
+});
+
+test("a bad policy is reported, not guessed at", async ({ page }) => {
+  await page.goto("/stack#s=vulnerable-saas");
+  await page.getByLabel(".redline.yaml").fill("failOn: loud\n");
+  await expect(page.getByText("`failOn` must be low, medium, high or critical.")).toBeVisible();
+});
+
+test("fits a phone without sideways scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/stack#s=vulnerable-saas");
+  await expect(page.getByTestId("score")).toBeVisible();
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  expect(wide).toBe(false);
+});

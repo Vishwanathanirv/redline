@@ -80,3 +80,19 @@ export function sarifFor(stack: StackReport, files: StackFile[], version = "1.0.
   }
   return JSON.parse(scrub(JSON.stringify(sarif))) as typeof sarif;
 }
+
+/** One cell of a CSV, safe for a spreadsheet: a value that starts like a formula is made plain text. */
+export function csvCell(v: string | number): string {
+  let s = String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+/** Findings as CSV, with every credential masked and every cell safe to open in a spreadsheet. */
+export function toCsv(stack: StackReport, files: StackFile[]): string {
+  const scrub = makeScrub(files);
+  const rows = [["file", "line", "severity", "rule", "message"]];
+  for (const r of stack.reports) for (const f of r.findings) rows.push([r.name, String(f.line), f.severity, f.rule, f.message]);
+  for (const c of stack.chains) rows.push([c.hops[0]?.file ?? "", String(c.hops[0]?.line ?? 0), c.severity, c.id.split(":")[0], c.title]);
+  return scrub(rows.map((r) => r.map(csvCell).join(",")).join("\n")) + "\n";
+}

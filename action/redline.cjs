@@ -15,9 +15,9 @@ var __export = (target, all) => {
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    for (let key2 of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key2) && key2 !== except)
+        __defProp(to, key2, { get: () => from[key2], enumerable: !(desc = __getOwnPropDesc(from, key2)) || desc.enumerable });
   }
   return to;
 };
@@ -108,11 +108,11 @@ var require_visit = __commonJS({
     visit.BREAK = BREAK;
     visit.SKIP = SKIP2;
     visit.REMOVE = REMOVE;
-    function visit_(key, node, visitor, path2) {
-      const ctrl = callVisitor(key, node, visitor, path2);
+    function visit_(key2, node, visitor, path2) {
+      const ctrl = callVisitor(key2, node, visitor, path2);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path2, ctrl);
-        return visit_(key, ctrl, visitor, path2);
+        replaceNode(key2, path2, ctrl);
+        return visit_(key2, ctrl, visitor, path2);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node)) {
@@ -156,11 +156,11 @@ var require_visit = __commonJS({
     visitAsync.BREAK = BREAK;
     visitAsync.SKIP = SKIP2;
     visitAsync.REMOVE = REMOVE;
-    async function visitAsync_(key, node, visitor, path2) {
-      const ctrl = await callVisitor(key, node, visitor, path2);
+    async function visitAsync_(key2, node, visitor, path2) {
+      const ctrl = await callVisitor(key2, node, visitor, path2);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path2, ctrl);
-        return visitAsync_(key, ctrl, visitor, path2);
+        replaceNode(key2, path2, ctrl);
+        return visitAsync_(key2, ctrl, visitor, path2);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node)) {
@@ -210,27 +210,27 @@ var require_visit = __commonJS({
       }
       return visitor;
     }
-    function callVisitor(key, node, visitor, path2) {
+    function callVisitor(key2, node, visitor, path2) {
       if (typeof visitor === "function")
-        return visitor(key, node, path2);
+        return visitor(key2, node, path2);
       if (identity.isMap(node))
-        return visitor.Map?.(key, node, path2);
+        return visitor.Map?.(key2, node, path2);
       if (identity.isSeq(node))
-        return visitor.Seq?.(key, node, path2);
+        return visitor.Seq?.(key2, node, path2);
       if (identity.isPair(node))
-        return visitor.Pair?.(key, node, path2);
+        return visitor.Pair?.(key2, node, path2);
       if (identity.isScalar(node))
-        return visitor.Scalar?.(key, node, path2);
+        return visitor.Scalar?.(key2, node, path2);
       if (identity.isAlias(node))
-        return visitor.Alias?.(key, node, path2);
+        return visitor.Alias?.(key2, node, path2);
       return void 0;
     }
-    function replaceNode(key, path2, node) {
+    function replaceNode(key2, path2, node) {
       const parent = path2[path2.length - 1];
       if (identity.isCollection(parent)) {
-        parent.items[key] = node;
+        parent.items[key2] = node;
       } else if (identity.isPair(parent)) {
-        if (key === "key")
+        if (key2 === "key")
           parent.key = node;
         else
           parent.value = node;
@@ -467,9 +467,9 @@ var require_anchors = __commonJS({
          */
         setAnchors: () => {
           for (const source of aliasObjects) {
-            const ref6 = sourceObjects.get(source);
-            if (typeof ref6 === "object" && ref6.anchor && (identity.isScalar(ref6.node) || identity.isCollection(ref6.node))) {
-              ref6.node.anchor = ref6.anchor;
+            const ref7 = sourceObjects.get(source);
+            if (typeof ref7 === "object" && ref7.anchor && (identity.isScalar(ref7.node) || identity.isCollection(ref7.node))) {
+              ref7.node.anchor = ref7.anchor;
             } else {
               const error = new Error("Failed to resolve repeated object (this should not happen)");
               error.source = source;
@@ -491,7 +491,7 @@ var require_anchors = __commonJS({
 var require_applyReviver = __commonJS({
   "../../node_modules/yaml/dist/doc/applyReviver.js"(exports2) {
     "use strict";
-    function applyReviver(reviver, obj, key, val) {
+    function applyReviver(reviver, obj, key2, val) {
       if (val && typeof val === "object") {
         if (Array.isArray(val)) {
           for (let i = 0, len = val.length; i < len; ++i) {
@@ -531,7 +531,7 @@ var require_applyReviver = __commonJS({
           }
         }
       }
-      return reviver.call(obj, key, val);
+      return reviver.call(obj, key2, val);
     }
     exports2.applyReviver = applyReviver;
   }
@@ -788,15 +788,15 @@ var require_createNode = __commonJS({
         value = value.valueOf();
       }
       const { aliasDuplicateObjects, onAnchor, onTagObj, schema, sourceObjects } = ctx;
-      let ref6 = void 0;
+      let ref7 = void 0;
       if (aliasDuplicateObjects && value && typeof value === "object") {
-        ref6 = sourceObjects.get(value);
-        if (ref6) {
-          ref6.anchor ?? (ref6.anchor = onAnchor(value));
-          return new Alias.Alias(ref6.anchor);
+        ref7 = sourceObjects.get(value);
+        if (ref7) {
+          ref7.anchor ?? (ref7.anchor = onAnchor(value));
+          return new Alias.Alias(ref7.anchor);
         } else {
-          ref6 = { anchor: null, node: null };
-          sourceObjects.set(value, ref6);
+          ref7 = { anchor: null, node: null };
+          sourceObjects.set(value, ref7);
         }
       }
       if (tagName?.startsWith("!!"))
@@ -808,8 +808,8 @@ var require_createNode = __commonJS({
         }
         if (!value || typeof value !== "object") {
           const node2 = new Scalar.Scalar(value);
-          if (ref6)
-            ref6.node = node2;
+          if (ref7)
+            ref7.node = node2;
           return node2;
         }
         tagObj = value instanceof Map ? schema[identity.MAP] : Symbol.iterator in Object(value) ? schema[identity.SEQ] : schema[identity.MAP];
@@ -823,8 +823,8 @@ var require_createNode = __commonJS({
         node.tag = tagName;
       else if (!tagObj.default)
         node.tag = tagObj.tag;
-      if (ref6)
-        ref6.node = node;
+      if (ref7)
+        ref7.node = node;
       return node;
     }
     exports2.createNode = createNode;
@@ -894,14 +894,14 @@ var require_Collection = __commonJS({
         if (isEmptyPath(path2))
           this.add(value);
         else {
-          const [key, ...rest] = path2;
-          const node = this.get(key, true);
+          const [key2, ...rest] = path2;
+          const node = this.get(key2, true);
           if (identity.isCollection(node))
             node.addIn(rest, value);
           else if (node === void 0 && this.schema)
-            this.set(key, collectionFromPath(this.schema, rest, value));
+            this.set(key2, collectionFromPath(this.schema, rest, value));
           else
-            throw new Error(`Expected YAML collection at ${key}. Remaining path: ${rest}`);
+            throw new Error(`Expected YAML collection at ${key2}. Remaining path: ${rest}`);
         }
       }
       /**
@@ -909,14 +909,14 @@ var require_Collection = __commonJS({
        * @returns `true` if the item was found and removed.
        */
       deleteIn(path2) {
-        const [key, ...rest] = path2;
+        const [key2, ...rest] = path2;
         if (rest.length === 0)
-          return this.delete(key);
-        const node = this.get(key, true);
+          return this.delete(key2);
+        const node = this.get(key2, true);
         if (identity.isCollection(node))
           return node.deleteIn(rest);
         else
-          throw new Error(`Expected YAML collection at ${key}. Remaining path: ${rest}`);
+          throw new Error(`Expected YAML collection at ${key2}. Remaining path: ${rest}`);
       }
       /**
        * Returns item at `key`, or `undefined` if not found. By default unwraps
@@ -924,8 +924,8 @@ var require_Collection = __commonJS({
        * `true` (collections are always returned intact).
        */
       getIn(path2, keepScalar) {
-        const [key, ...rest] = path2;
-        const node = this.get(key, true);
+        const [key2, ...rest] = path2;
+        const node = this.get(key2, true);
         if (rest.length === 0)
           return !keepScalar && identity.isScalar(node) ? node.value : node;
         else
@@ -943,10 +943,10 @@ var require_Collection = __commonJS({
        * Checks if the collection includes a value with the key `key`.
        */
       hasIn(path2) {
-        const [key, ...rest] = path2;
+        const [key2, ...rest] = path2;
         if (rest.length === 0)
-          return this.has(key);
-        const node = this.get(key, true);
+          return this.has(key2);
+        const node = this.get(key2, true);
         return identity.isCollection(node) ? node.hasIn(rest) : false;
       }
       /**
@@ -954,17 +954,17 @@ var require_Collection = __commonJS({
        * boolean to add/remove the item from the set.
        */
       setIn(path2, value) {
-        const [key, ...rest] = path2;
+        const [key2, ...rest] = path2;
         if (rest.length === 0) {
-          this.set(key, value);
+          this.set(key2, value);
         } else {
-          const node = this.get(key, true);
+          const node = this.get(key2, true);
           if (identity.isCollection(node))
             node.setIn(rest, value);
           else if (node === void 0 && this.schema)
-            this.set(key, collectionFromPath(this.schema, rest, value));
+            this.set(key2, collectionFromPath(this.schema, rest, value));
           else
-            throw new Error(`Expected YAML collection at ${key}. Remaining path: ${rest}`);
+            throw new Error(`Expected YAML collection at ${key2}. Remaining path: ${rest}`);
         }
       }
     };
@@ -1542,19 +1542,19 @@ var require_stringifyPair = __commonJS({
     var Scalar = require_Scalar();
     var stringify = require_stringify();
     var stringifyComment = require_stringifyComment();
-    function stringifyPair({ key, value }, ctx, onComment, onChompKeep) {
+    function stringifyPair({ key: key2, value }, ctx, onComment, onChompKeep) {
       const { allNullValues, doc, indent, indentStep, options: { commentString, indentSeq, simpleKeys } } = ctx;
-      let keyComment = identity.isNode(key) && key.comment || null;
+      let keyComment = identity.isNode(key2) && key2.comment || null;
       if (simpleKeys) {
         if (keyComment) {
           throw new Error("With simple keys, key nodes cannot have comments");
         }
-        if (identity.isCollection(key) || !identity.isNode(key) && typeof key === "object") {
+        if (identity.isCollection(key2) || !identity.isNode(key2) && typeof key2 === "object") {
           const msg = "With simple keys, collection cannot be used as a key value";
           throw new Error(msg);
         }
       }
-      let explicitKey = !simpleKeys && (!key || keyComment && value == null && !ctx.inFlow || identity.isCollection(key) || (identity.isScalar(key) ? key.type === Scalar.Scalar.BLOCK_FOLDED || key.type === Scalar.Scalar.BLOCK_LITERAL : typeof key === "object"));
+      let explicitKey = !simpleKeys && (!key2 || keyComment && value == null && !ctx.inFlow || identity.isCollection(key2) || (identity.isScalar(key2) ? key2.type === Scalar.Scalar.BLOCK_FOLDED || key2.type === Scalar.Scalar.BLOCK_LITERAL : typeof key2 === "object"));
       ctx = Object.assign({}, ctx, {
         allNullValues: false,
         implicitKey: !explicitKey && (simpleKeys || !allNullValues),
@@ -1562,7 +1562,7 @@ var require_stringifyPair = __commonJS({
       });
       let keyCommentDone = false;
       let chompKeep = false;
-      let str = stringify.stringify(key, ctx, () => keyCommentDone = true, () => chompKeep = true);
+      let str = stringify.stringify(key2, ctx, () => keyCommentDone = true, () => chompKeep = true);
       if (!explicitKey && !ctx.inFlow && str.length > 1024) {
         if (simpleKeys)
           throw new Error("With simple keys, single line scalar must not span more than 1024 characters");
@@ -1706,7 +1706,7 @@ var require_merge = __commonJS({
       }),
       stringify: () => MERGE_KEY
     };
-    var isMergeKey = (ctx, key) => (merge.identify(key) || identity.isScalar(key) && (!key.type || key.type === Scalar.Scalar.PLAIN) && merge.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge.tag && tag.default);
+    var isMergeKey = (ctx, key2) => (merge.identify(key2) || identity.isScalar(key2) && (!key2.type || key2.type === Scalar.Scalar.PLAIN) && merge.identify(key2.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge.tag && tag.default);
     function addMergeToJSMap(ctx, map, value) {
       const source = resolveAliasValue(ctx, value);
       if (identity.isSeq(source))
@@ -1723,14 +1723,14 @@ var require_merge = __commonJS({
       if (!identity.isMap(source))
         throw new Error("Merge sources must be maps or map aliases");
       const srcMap = source.toJSON(null, ctx, Map);
-      for (const [key, value2] of srcMap) {
+      for (const [key2, value2] of srcMap) {
         if (map instanceof Map) {
-          if (!map.has(key))
-            map.set(key, value2);
+          if (!map.has(key2))
+            map.set(key2, value2);
         } else if (map instanceof Set) {
-          map.add(key);
-        } else if (!Object.prototype.hasOwnProperty.call(map, key)) {
-          Object.defineProperty(map, key, {
+          map.add(key2);
+        } else if (!Object.prototype.hasOwnProperty.call(map, key2)) {
+          Object.defineProperty(map, key2, {
             value: value2,
             writable: true,
             enumerable: true,
@@ -1758,19 +1758,19 @@ var require_addPairToJSMap = __commonJS({
     var stringify = require_stringify();
     var identity = require_identity();
     var toJS = require_toJS();
-    function addPairToJSMap(ctx, map, { key, value }) {
-      if (identity.isNode(key) && key.addToJSMap)
-        key.addToJSMap(ctx, map, value);
-      else if (merge.isMergeKey(ctx, key))
+    function addPairToJSMap(ctx, map, { key: key2, value }) {
+      if (identity.isNode(key2) && key2.addToJSMap)
+        key2.addToJSMap(ctx, map, value);
+      else if (merge.isMergeKey(ctx, key2))
         merge.addMergeToJSMap(ctx, map, value);
       else {
-        const jsKey = toJS.toJS(key, "", ctx);
+        const jsKey = toJS.toJS(key2, "", ctx);
         if (map instanceof Map) {
           map.set(jsKey, toJS.toJS(value, jsKey, ctx));
         } else if (map instanceof Set) {
           map.add(jsKey);
         } else {
-          const stringKey = stringifyKey(key, jsKey, ctx);
+          const stringKey = stringifyKey(key2, jsKey, ctx);
           const jsValue = toJS.toJS(value, stringKey, ctx);
           if (stringKey in map)
             Object.defineProperty(map, stringKey, {
@@ -1785,19 +1785,19 @@ var require_addPairToJSMap = __commonJS({
       }
       return map;
     }
-    function stringifyKey(key, jsKey, ctx) {
+    function stringifyKey(key2, jsKey, ctx) {
       if (jsKey === null)
         return "";
       if (typeof jsKey !== "object")
         return String(jsKey);
-      if (identity.isNode(key) && ctx?.doc) {
+      if (identity.isNode(key2) && ctx?.doc) {
         const strCtx = stringify.createStringifyContext(ctx.doc, {});
         strCtx.anchors = /* @__PURE__ */ new Set();
         for (const node of ctx.anchors.keys())
           strCtx.anchors.add(node.anchor);
         strCtx.inFlow = true;
         strCtx.inStringifyKey = true;
-        const strKey = key.toString(strCtx);
+        const strKey = key2.toString(strCtx);
         if (!ctx.mapKeyWarned) {
           let jsonStr = JSON.stringify(strKey);
           if (jsonStr.length > 40)
@@ -1821,24 +1821,24 @@ var require_Pair = __commonJS({
     var stringifyPair = require_stringifyPair();
     var addPairToJSMap = require_addPairToJSMap();
     var identity = require_identity();
-    function createPair(key, value, ctx) {
-      const k = createNode.createNode(key, void 0, ctx);
+    function createPair(key2, value, ctx) {
+      const k = createNode.createNode(key2, void 0, ctx);
       const v = createNode.createNode(value, void 0, ctx);
       return new Pair(k, v);
     }
     var Pair = class _Pair {
-      constructor(key, value = null) {
+      constructor(key2, value = null) {
         Object.defineProperty(this, identity.NODE_TYPE, { value: identity.PAIR });
-        this.key = key;
+        this.key = key2;
         this.value = value;
       }
       clone(schema) {
-        let { key, value } = this;
-        if (identity.isNode(key))
-          key = key.clone(schema);
+        let { key: key2, value } = this;
+        if (identity.isNode(key2))
+          key2 = key2.clone(schema);
         if (identity.isNode(value))
           value = value.clone(schema);
-        return new _Pair(key, value);
+        return new _Pair(key2, value);
       }
       toJSON(_, ctx) {
         const pair = ctx?.mapAsMap ? /* @__PURE__ */ new Map() : {};
@@ -1865,13 +1865,13 @@ var require_stringifyCollection = __commonJS({
       const stringify2 = flow ? stringifyFlowCollection : stringifyBlockCollection;
       return stringify2(collection, ctx, options);
     }
-    function stringifyBlockCollection({ comment, items }, ctx, { blockItemPrefix, flowChars, itemIndent, onChompKeep, onComment }) {
+    function stringifyBlockCollection({ comment, items: items2 }, ctx, { blockItemPrefix, flowChars, itemIndent, onChompKeep, onComment }) {
       const { indent, options: { commentString } } = ctx;
       const itemCtx = Object.assign({}, ctx, { indent: itemIndent, type: null });
       let chompKeep = false;
       const lines = [];
-      for (let i = 0; i < items.length; ++i) {
-        const item = items[i];
+      for (let i = 0; i < items2.length; ++i) {
+        const item = items2[i];
         let comment2 = null;
         if (identity.isNode(item)) {
           if (!chompKeep && item.spaceBefore)
@@ -1914,7 +1914,7 @@ ${indent}${line}` : "\n";
         onChompKeep();
       return str;
     }
-    function stringifyFlowCollection({ items }, ctx, { flowChars, itemIndent }) {
+    function stringifyFlowCollection({ items: items2 }, ctx, { flowChars, itemIndent }) {
       const { indent, indentStep, flowCollectionPadding: fcPadding, options: { commentString } } = ctx;
       itemIndent += indentStep;
       const itemCtx = Object.assign({}, ctx, {
@@ -1925,8 +1925,8 @@ ${indent}${line}` : "\n";
       let reqNewline = false;
       let linesAtValue = 0;
       const lines = [];
-      for (let i = 0; i < items.length; ++i) {
-        const item = items[i];
+      for (let i = 0; i < items2.length; ++i) {
+        const item = items2[i];
         let comment = null;
         if (identity.isNode(item)) {
           if (item.spaceBefore)
@@ -1957,7 +1957,7 @@ ${indent}${line}` : "\n";
           reqNewline = true;
         let str = stringify.stringify(item, itemCtx, () => comment = null);
         reqNewline || (reqNewline = lines.length > linesAtValue || str.includes("\n"));
-        if (i < items.length - 1) {
+        if (i < items2.length - 1) {
           str += ",";
         } else if (ctx.options.trailingComma) {
           if (ctx.options.lineWidth > 0) {
@@ -2014,11 +2014,11 @@ var require_YAMLMap = __commonJS({
     var identity = require_identity();
     var Pair = require_Pair();
     var Scalar = require_Scalar();
-    function findPair(items, key) {
-      const k = identity.isScalar(key) ? key.value : key;
-      for (const it of items) {
+    function findPair(items2, key2) {
+      const k = identity.isScalar(key2) ? key2.value : key2;
+      for (const it of items2) {
         if (identity.isPair(it)) {
-          if (it.key === key || it.key === k)
+          if (it.key === key2 || it.key === k)
             return it;
           if (identity.isScalar(it.key) && it.key.value === k)
             return it;
@@ -2041,20 +2041,20 @@ var require_YAMLMap = __commonJS({
       static from(schema, obj, ctx) {
         const { keepUndefined, replacer } = ctx;
         const map = new this(schema);
-        const add = (key, value) => {
+        const add = (key2, value) => {
           if (typeof replacer === "function")
-            value = replacer.call(obj, key, value);
-          else if (Array.isArray(replacer) && !replacer.includes(key))
+            value = replacer.call(obj, key2, value);
+          else if (Array.isArray(replacer) && !replacer.includes(key2))
             return;
           if (value !== void 0 || keepUndefined)
-            map.items.push(Pair.createPair(key, value, ctx));
+            map.items.push(Pair.createPair(key2, value, ctx));
         };
         if (obj instanceof Map) {
-          for (const [key, value] of obj)
-            add(key, value);
+          for (const [key2, value] of obj)
+            add(key2, value);
         } else if (obj && typeof obj === "object") {
-          for (const key of Object.keys(obj))
-            add(key, obj[key]);
+          for (const key2 of Object.keys(obj))
+            add(key2, obj[key2]);
         }
         if (typeof schema.sortMapEntries === "function") {
           map.items.sort(schema.sortMapEntries);
@@ -2094,23 +2094,23 @@ var require_YAMLMap = __commonJS({
           this.items.push(_pair);
         }
       }
-      delete(key) {
-        const it = findPair(this.items, key);
+      delete(key2) {
+        const it = findPair(this.items, key2);
         if (!it)
           return false;
         const del = this.items.splice(this.items.indexOf(it), 1);
         return del.length > 0;
       }
-      get(key, keepScalar) {
-        const it = findPair(this.items, key);
+      get(key2, keepScalar) {
+        const it = findPair(this.items, key2);
         const node = it?.value;
         return (!keepScalar && identity.isScalar(node) ? node.value : node) ?? void 0;
       }
-      has(key) {
-        return !!findPair(this.items, key);
+      has(key2) {
+        return !!findPair(this.items, key2);
       }
-      set(key, value) {
-        this.add(new Pair.Pair(key, value), true);
+      set(key2, value) {
+        this.add(new Pair.Pair(key2, value), true);
       }
       /**
        * @param ctx - Conversion context, originally set in Document#toJS()
@@ -2199,15 +2199,15 @@ var require_YAMLSeq = __commonJS({
        *
        * @returns `true` if the item was found and removed.
        */
-      delete(key) {
-        const idx = asItemIndex(key);
+      delete(key2) {
+        const idx = asItemIndex(key2);
         if (typeof idx !== "number")
           return false;
         const del = this.items.splice(idx, 1);
         return del.length > 0;
       }
-      get(key, keepScalar) {
-        const idx = asItemIndex(key);
+      get(key2, keepScalar) {
+        const idx = asItemIndex(key2);
         if (typeof idx !== "number")
           return void 0;
         const it = this.items[idx];
@@ -2219,8 +2219,8 @@ var require_YAMLSeq = __commonJS({
        * `key` must contain a representation of an integer for this to succeed.
        * It may be wrapped in a `Scalar`.
        */
-      has(key) {
-        const idx = asItemIndex(key);
+      has(key2) {
+        const idx = asItemIndex(key2);
         return typeof idx === "number" && idx < this.items.length;
       }
       /**
@@ -2230,10 +2230,10 @@ var require_YAMLSeq = __commonJS({
        * If `key` does not contain a representation of an integer, this will throw.
        * It may be wrapped in a `Scalar`.
        */
-      set(key, value) {
-        const idx = asItemIndex(key);
+      set(key2, value) {
+        const idx = asItemIndex(key2);
         if (typeof idx !== "number")
-          throw new Error(`Expected a valid index, not ${key}.`);
+          throw new Error(`Expected a valid index, not ${key2}.`);
         const prev = this.items[idx];
         if (identity.isScalar(prev) && Scalar.isScalarValue(value))
           prev.value = value;
@@ -2267,8 +2267,8 @@ var require_YAMLSeq = __commonJS({
           let i = 0;
           for (let it of obj) {
             if (typeof replacer === "function") {
-              const key = obj instanceof Set ? it : String(i++);
-              it = replacer.call(obj, key, it);
+              const key2 = obj instanceof Set ? it : String(i++);
+              it = replacer.call(obj, key2, it);
             }
             seq.items.push(createNode.createNode(it, void 0, ctx));
           }
@@ -2276,8 +2276,8 @@ var require_YAMLSeq = __commonJS({
         return seq;
       }
     };
-    function asItemIndex(key) {
-      let idx = identity.isScalar(key) ? key.value : key;
+    function asItemIndex(key2) {
+      let idx = identity.isScalar(key2) ? key2.value : key2;
       if (idx && typeof idx === "string")
         idx = Number(idx);
       return typeof idx === "number" && Number.isInteger(idx) && idx >= 0 ? idx : null;
@@ -2691,25 +2691,25 @@ ${cn.comment}` : item.comment;
         for (let it of iterable) {
           if (typeof replacer === "function")
             it = replacer.call(iterable, String(i++), it);
-          let key, value;
+          let key2, value;
           if (Array.isArray(it)) {
             if (it.length === 2) {
-              key = it[0];
+              key2 = it[0];
               value = it[1];
             } else
               throw new TypeError(`Expected [key, value] tuple: ${it}`);
           } else if (it && it instanceof Object) {
             const keys = Object.keys(it);
             if (keys.length === 1) {
-              key = keys[0];
-              value = it[key];
+              key2 = keys[0];
+              value = it[key2];
             } else {
               throw new TypeError(`Expected tuple with one key, not ${keys.length} keys`);
             }
           } else {
-            key = it;
+            key2 = it;
           }
-          pairs2.items.push(Pair.createPair(key, value, ctx));
+          pairs2.items.push(Pair.createPair(key2, value, ctx));
         }
       return pairs2;
     }
@@ -2756,16 +2756,16 @@ var require_omap = __commonJS({
         if (ctx?.onCreate)
           ctx.onCreate(map);
         for (const pair of this.items) {
-          let key, value;
+          let key2, value;
           if (identity.isPair(pair)) {
-            key = toJS.toJS(pair.key, "", ctx);
-            value = toJS.toJS(pair.value, key, ctx);
+            key2 = toJS.toJS(pair.key, "", ctx);
+            value = toJS.toJS(pair.value, key2, ctx);
           } else {
-            key = toJS.toJS(pair, "", ctx);
+            key2 = toJS.toJS(pair, "", ctx);
           }
-          if (map.has(key))
+          if (map.has(key2))
             throw new Error("Ordered maps must not include duplicate keys");
-          map.set(key, value);
+          map.set(key2, value);
         }
         return map;
       }
@@ -2786,12 +2786,12 @@ var require_omap = __commonJS({
       resolve(seq, onError) {
         const pairs$1 = pairs.resolvePairs(seq, onError);
         const seenKeys = [];
-        for (const { key } of pairs$1.items) {
-          if (identity.isScalar(key)) {
-            if (seenKeys.includes(key.value)) {
-              onError(`Ordered maps must not include duplicate keys: ${key.value}`);
+        for (const { key: key2 } of pairs$1.items) {
+          if (identity.isScalar(key2)) {
+            if (seenKeys.includes(key2.value)) {
+              onError(`Ordered maps must not include duplicate keys: ${key2.value}`);
             } else {
-              seenKeys.push(key.value);
+              seenKeys.push(key2.value);
             }
           }
         }
@@ -2976,14 +2976,14 @@ var require_set = __commonJS({
         super(schema);
         this.tag = _YAMLSet.tag;
       }
-      add(key) {
+      add(key2) {
         let pair;
-        if (identity.isPair(key))
-          pair = key;
-        else if (key && typeof key === "object" && "key" in key && "value" in key && key.value === null)
-          pair = new Pair.Pair(key.key, null);
+        if (identity.isPair(key2))
+          pair = key2;
+        else if (key2 && typeof key2 === "object" && "key" in key2 && "value" in key2 && key2.value === null)
+          pair = new Pair.Pair(key2.key, null);
         else
-          pair = new Pair.Pair(key, null);
+          pair = new Pair.Pair(key2, null);
         const prev = YAMLMap.findPair(this.items, pair.key);
         if (!prev)
           this.items.push(pair);
@@ -2992,18 +2992,18 @@ var require_set = __commonJS({
        * If `keepPair` is `true`, returns the Pair matching `key`.
        * Otherwise, returns the value of that Pair's key.
        */
-      get(key, keepPair) {
-        const pair = YAMLMap.findPair(this.items, key);
+      get(key2, keepPair) {
+        const pair = YAMLMap.findPair(this.items, key2);
         return !keepPair && identity.isPair(pair) ? identity.isScalar(pair.key) ? pair.key.value : pair.key : pair;
       }
-      set(key, value) {
+      set(key2, value) {
         if (typeof value !== "boolean")
           throw new Error(`Expected boolean value for set(key, value) in a YAML set, not ${typeof value}`);
-        const prev = YAMLMap.findPair(this.items, key);
+        const prev = YAMLMap.findPair(this.items, key2);
         if (prev && !value) {
           this.items.splice(this.items.indexOf(prev), 1);
         } else if (!prev && value) {
-          this.items.push(new Pair.Pair(key));
+          this.items.push(new Pair.Pair(key2));
         }
       }
       toJSON(_, ctx) {
@@ -3250,7 +3250,7 @@ var require_tags = __commonJS({
         if (Array.isArray(customTags))
           tags = [];
         else {
-          const keys = Array.from(schemas.keys()).filter((key) => key !== "yaml11").map((key) => JSON.stringify(key)).join(", ");
+          const keys = Array.from(schemas.keys()).filter((key2) => key2 !== "yaml11").map((key2) => JSON.stringify(key2)).join(", ");
           throw new Error(`Unknown schema "${schemaName}"; use one of ${keys} or define customTags array`);
         }
       }
@@ -3266,7 +3266,7 @@ var require_tags = __commonJS({
         const tagObj = typeof tag === "string" ? tagsByName[tag] : tag;
         if (!tagObj) {
           const tagName = JSON.stringify(tag);
-          const keys = Object.keys(tagsByName).map((key) => JSON.stringify(key)).join(", ");
+          const keys = Object.keys(tagsByName).map((key2) => JSON.stringify(key2)).join(", ");
           throw new Error(`Unknown custom tag ${tagName}; use one of ${keys}`);
         }
         if (!tags2.includes(tagObj))
@@ -3530,8 +3530,8 @@ var require_Document = __commonJS({
        * Convert a key and a value into a `Pair` using the current schema,
        * recursively wrapping all values as `Scalar` or `Collection` nodes.
        */
-      createPair(key, value, options = {}) {
-        const k = this.createNode(key, null, options);
+      createPair(key2, value, options = {}) {
+        const k = this.createNode(key2, null, options);
         const v = this.createNode(value, null, options);
         return new Pair.Pair(k, v);
       }
@@ -3539,8 +3539,8 @@ var require_Document = __commonJS({
        * Removes a value from the document.
        * @returns `true` if the item was found and removed.
        */
-      delete(key) {
-        return assertCollection(this.contents) ? this.contents.delete(key) : false;
+      delete(key2) {
+        return assertCollection(this.contents) ? this.contents.delete(key2) : false;
       }
       /**
        * Removes a value from the document.
@@ -3560,8 +3560,8 @@ var require_Document = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      get(key, keepScalar) {
-        return identity.isCollection(this.contents) ? this.contents.get(key, keepScalar) : void 0;
+      get(key2, keepScalar) {
+        return identity.isCollection(this.contents) ? this.contents.get(key2, keepScalar) : void 0;
       }
       /**
        * Returns item at `path`, or `undefined` if not found. By default unwraps
@@ -3576,8 +3576,8 @@ var require_Document = __commonJS({
       /**
        * Checks if the document includes a value with the key `key`.
        */
-      has(key) {
-        return identity.isCollection(this.contents) ? this.contents.has(key) : false;
+      has(key2) {
+        return identity.isCollection(this.contents) ? this.contents.has(key2) : false;
       }
       /**
        * Checks if the document includes a value at `path`.
@@ -3591,11 +3591,11 @@ var require_Document = __commonJS({
        * Sets a value in this document. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      set(key, value) {
+      set(key2, value) {
         if (this.contents == null) {
-          this.contents = Collection.collectionFromPath(this.schema, [key], value);
+          this.contents = Collection.collectionFromPath(this.schema, [key2], value);
         } else if (assertCollection(this.contents)) {
-          this.contents.set(key, value);
+          this.contents.set(key2, value);
         }
       }
       /**
@@ -3903,24 +3903,24 @@ var require_resolve_props = __commonJS({
 var require_util_contains_newline = __commonJS({
   "../../node_modules/yaml/dist/compose/util-contains-newline.js"(exports2) {
     "use strict";
-    function containsNewline(key) {
-      if (!key)
+    function containsNewline(key2) {
+      if (!key2)
         return null;
-      switch (key.type) {
+      switch (key2.type) {
         case "alias":
         case "scalar":
         case "double-quoted-scalar":
         case "single-quoted-scalar":
-          if (key.source.includes("\n"))
+          if (key2.source.includes("\n"))
             return true;
-          if (key.end) {
-            for (const st of key.end)
+          if (key2.end) {
+            for (const st of key2.end)
               if (st.type === "newline")
                 return true;
           }
           return false;
         case "flow-collection":
-          for (const it of key.items) {
+          for (const it of key2.items) {
             for (const st of it.start)
               if (st.type === "newline")
                 return true;
@@ -3964,12 +3964,12 @@ var require_util_map_includes = __commonJS({
   "../../node_modules/yaml/dist/compose/util-map-includes.js"(exports2) {
     "use strict";
     var identity = require_identity();
-    function mapIncludes(ctx, items, search) {
+    function mapIncludes(ctx, items2, search) {
       const { uniqueKeys } = ctx.options;
       if (uniqueKeys === false)
         return false;
       const isEqual = typeof uniqueKeys === "function" ? uniqueKeys : (a, b) => a === b || identity.isScalar(a) && identity.isScalar(b) && a.value === b.value;
-      return items.some((pair) => isEqual(pair.key, search));
+      return items2.some((pair) => isEqual(pair.key, search));
     }
     exports2.mapIncludes = mapIncludes;
   }
@@ -3994,10 +3994,10 @@ var require_resolve_block_map = __commonJS({
       let offset = bm.offset;
       let commentEnd = null;
       for (const collItem of bm.items) {
-        const { start, key, sep, value } = collItem;
+        const { start, key: key2, sep, value } = collItem;
         const keyProps = resolveProps.resolveProps(start, {
           indicator: "explicit-key-ind",
-          next: key ?? sep?.[0],
+          next: key2 ?? sep?.[0],
           offset,
           onError,
           parentIndent: bm.indent,
@@ -4005,10 +4005,10 @@ var require_resolve_block_map = __commonJS({
         });
         const implicitKey = !keyProps.found;
         if (implicitKey) {
-          if (key) {
-            if (key.type === "block-seq")
+          if (key2) {
+            if (key2.type === "block-seq")
               onError(offset, "BLOCK_AS_IMPLICIT_KEY", "A block sequence may not be used as an implicit map key");
-            else if ("indent" in key && key.indent !== bm.indent)
+            else if ("indent" in key2 && key2.indent !== bm.indent)
               onError(offset, "BAD_INDENT", startColMsg);
           }
           if (!keyProps.anchor && !keyProps.tag && !sep) {
@@ -4021,17 +4021,17 @@ var require_resolve_block_map = __commonJS({
             }
             continue;
           }
-          if (keyProps.newlineAfterProp || utilContainsNewline.containsNewline(key)) {
-            onError(key ?? start[start.length - 1], "MULTILINE_IMPLICIT_KEY", "Implicit keys need to be on a single line");
+          if (keyProps.newlineAfterProp || utilContainsNewline.containsNewline(key2)) {
+            onError(key2 ?? start[start.length - 1], "MULTILINE_IMPLICIT_KEY", "Implicit keys need to be on a single line");
           }
         } else if (keyProps.found?.indent !== bm.indent) {
           onError(offset, "BAD_INDENT", startColMsg);
         }
         ctx.atKey = true;
         const keyStart = keyProps.end;
-        const keyNode = key ? composeNode(ctx, key, keyProps, onError) : composeEmptyNode(ctx, keyStart, start, null, keyProps, onError);
+        const keyNode = key2 ? composeNode(ctx, key2, keyProps, onError) : composeEmptyNode(ctx, keyStart, start, null, keyProps, onError);
         if (ctx.schema.compat)
-          utilFlowIndentCheck.flowIndentCheck(bm.indent, key, onError);
+          utilFlowIndentCheck.flowIndentCheck(bm.indent, key2, onError);
         ctx.atKey = false;
         if (utilMapIncludes.mapIncludes(ctx, map.items, keyNode))
           onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
@@ -4041,7 +4041,7 @@ var require_resolve_block_map = __commonJS({
           offset: keyNode.range[2],
           onError,
           parentIndent: bm.indent,
-          startOnNewline: !key || key.type === "block-scalar"
+          startOnNewline: !key2 || key2.type === "block-scalar"
         });
         offset = valueProps.end;
         if (valueProps.found) {
@@ -4205,11 +4205,11 @@ var require_resolve_flow_collection = __commonJS({
       let offset = fc.offset + fc.start.source.length;
       for (let i = 0; i < fc.items.length; ++i) {
         const collItem = fc.items[i];
-        const { start, key, sep, value } = collItem;
+        const { start, key: key2, sep, value } = collItem;
         const props = resolveProps.resolveProps(start, {
           flow: fcName,
           indicator: "explicit-key-ind",
-          next: key ?? sep?.[0],
+          next: key2 ?? sep?.[0],
           offset,
           onError,
           parentIndent: fc.indent,
@@ -4230,9 +4230,9 @@ var require_resolve_flow_collection = __commonJS({
             offset = props.end;
             continue;
           }
-          if (!isMap2 && ctx.options.strict && utilContainsNewline.containsNewline(key))
+          if (!isMap2 && ctx.options.strict && utilContainsNewline.containsNewline(key2))
             onError(
-              key,
+              key2,
               // checked by containsNewline()
               "MULTILINE_IMPLICIT_KEY",
               "Implicit keys of flow sequence pairs need to be on a single line"
@@ -4279,8 +4279,8 @@ var require_resolve_flow_collection = __commonJS({
         } else {
           ctx.atKey = true;
           const keyStart = props.end;
-          const keyNode = key ? composeNode(ctx, key, props, onError) : composeEmptyNode(ctx, keyStart, start, null, props, onError);
-          if (isBlock(key))
+          const keyNode = key2 ? composeNode(ctx, key2, props, onError) : composeEmptyNode(ctx, keyStart, start, null, props, onError);
+          if (isBlock(key2))
             onError(keyNode.range, "BLOCK_IN_FLOW", blockMsg);
           ctx.atKey = false;
           const valueProps = resolveProps.resolveProps(sep ?? [], {
@@ -5430,9 +5430,9 @@ var require_cst_scalar = __commonJS({
         ];
         if (!addEndtoBlockProps(props, "end" in token ? token.end : void 0))
           props.push({ type: "newline", offset: -1, indent, source: "\n" });
-        for (const key of Object.keys(token))
-          if (key !== "type" && key !== "offset")
-            delete token[key];
+        for (const key2 of Object.keys(token))
+          if (key2 !== "type" && key2 !== "offset")
+            delete token[key2];
         Object.assign(token, { type: "block-scalar", indent, props, source: body });
       }
     }
@@ -5480,9 +5480,9 @@ var require_cst_scalar = __commonJS({
         default: {
           const indent = "indent" in token ? token.indent : -1;
           const end = "end" in token && Array.isArray(token.end) ? token.end.filter((st) => st.type === "space" || st.type === "comment" || st.type === "newline") : [];
-          for (const key of Object.keys(token))
-            if (key !== "type" && key !== "offset")
-              delete token[key];
+          for (const key2 of Object.keys(token))
+            if (key2 !== "type" && key2 !== "offset")
+              delete token[key2];
           Object.assign(token, { type, indent, source, end });
         }
       }
@@ -5537,12 +5537,12 @@ var require_cst_stringify = __commonJS({
         }
       }
     }
-    function stringifyItem({ start, key, sep, value }) {
+    function stringifyItem({ start, key: key2, sep, value }) {
       let res = "";
       for (const st of start)
         res += st.source;
-      if (key)
-        res += stringifyToken(key);
+      if (key2)
+        res += stringifyToken(key2);
       if (sep)
         for (const st of sep)
           res += st.source;
@@ -6874,7 +6874,7 @@ var require_parser = __commonJS({
                   });
                 } else if (isFlowToken(it.key) && !includesToken(it.sep, "newline")) {
                   const start2 = getFirstKeyStartProps(it.start);
-                  const key = it.key;
+                  const key2 = it.key;
                   const sep = it.sep;
                   sep.push(this.sourceToken);
                   delete it.key;
@@ -6883,7 +6883,7 @@ var require_parser = __commonJS({
                     type: "block-map",
                     offset: this.offset,
                     indent: this.indent,
-                    items: [{ start: start2, key, sep }]
+                    items: [{ start: start2, key: key2, sep }]
                   });
                 } else if (start.length > 0) {
                   it.sep = it.sep.concat(start, this.sourceToken);
@@ -7261,7 +7261,7 @@ var require_public_api = __commonJS({
       }
       return doc;
     }
-    function parse(src, reviver, options) {
+    function parse2(src, reviver, options) {
       let _reviver = void 0;
       if (typeof reviver === "function") {
         _reviver = reviver;
@@ -7302,7 +7302,7 @@ var require_public_api = __commonJS({
         return value.toString(options);
       return new Document.Document(value, _replacer, options).toString(options);
     }
-    exports2.parse = parse;
+    exports2.parse = parse2;
     exports2.parseAllDocuments = parseAllDocuments2;
     exports2.parseDocument = parseDocument;
     exports2.stringify = stringify;
@@ -7449,28 +7449,28 @@ var Yaml = class {
    * create the same parent share a merge key so they produce one block. Returns undefined when
    * the layout is too unusual to edit safely (flow style, for example).
    */
-  ensure(map, key, childLines, at) {
+  ensure(map, key2, childLines, at) {
     if (map.flow) return void 0;
     const ind = this.indent(map);
-    const pair = map.items.find((p) => (0, import_yaml.isScalar)(p.key) && p.key.value === key);
+    const pair = map.items.find((p) => (0, import_yaml.isScalar)(p.key) && p.key.value === key2);
     if (!pair) {
-      return [{ start: this.lastLine(map) + 1, end: this.lastLine(map) + 1, lines: childLines.map((l) => `${ind}  ${l}`), merge: { key: `${at}.${key}`, header: [`${ind}${key}:`] } }];
+      return [{ start: this.lastLine(map) + 1, end: this.lastLine(map) + 1, lines: childLines.map((l) => `${ind}  ${l}`), merge: { key: `${at}.${key2}`, header: [`${ind}${key2}:`] } }];
     }
     const v = pair.value;
     if (!v || (0, import_yaml.isScalar)(v) && v.value === null) {
       const l = this.line(pair);
-      return [{ start: l, end: l + 1, lines: childLines.map((c2) => `${ind}  ${c2}`), merge: { key: `${at}.${key}`, header: [`${ind}${key}:`] } }];
+      return [{ start: l, end: l + 1, lines: childLines.map((c2) => `${ind}  ${c2}`), merge: { key: `${at}.${key2}`, header: [`${ind}${key2}:`] } }];
     }
     if (!(0, import_yaml.isMap)(v) || v.flow) return void 0;
     const ci = this.indent(v);
-    return [{ start: this.lastLine(v) + 1, end: this.lastLine(v) + 1, lines: childLines.map((c2) => `${ci}${c2}`), merge: { key: `${at}.${key}+`, header: [] } }];
+    return [{ start: this.lastLine(v) + 1, end: this.lastLine(v) + 1, lines: childLines.map((c2) => `${ci}${c2}`), merge: { key: `${at}.${key2}+`, header: [] } }];
   }
   /** Replaces the value on a `key: value` line. */
   setValue(pair, value) {
     const l = this.line(pair);
     const text2 = this.lines[l - 1];
-    const key = String((0, import_yaml.isScalar)(pair.key) ? pair.key.value : "");
-    if (!key || !new RegExp(`^\\s*(-\\s+)?["']?${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']?\\s*:`).test(text2)) return void 0;
+    const key2 = String((0, import_yaml.isScalar)(pair.key) ? pair.key.value : "");
+    if (!key2 || !new RegExp(`^\\s*(-\\s+)?["']?${key2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']?\\s*:`).test(text2)) return void 0;
     if ((0, import_yaml.isMap)(pair.value) || (0, import_yaml.isSeq)(pair.value)) return void 0;
     const m = text2.match(/^(\s*(?:-\s+)?[^:#]+:\s*)(.*?)(\s+#.*)?$/);
     if (!m) return void 0;
@@ -7487,7 +7487,7 @@ var get = (node, ...path2) => {
   return n;
 };
 var scalar = (n) => (0, import_yaml.isScalar)(n) ? n.value : void 0;
-var pairOf = (map, key) => (0, import_yaml.isMap)(map) ? map.items.find((p) => (0, import_yaml.isScalar)(p.key) && p.key.value === key) : void 0;
+var pairOf = (map, key2) => (0, import_yaml.isMap)(map) ? map.items.find((p) => (0, import_yaml.isScalar)(p.key) && p.key.value === key2) : void 0;
 var truthy = (n) => {
   const v = scalar(n);
   return v === true || v === "true" || v === "yes";
@@ -7577,8 +7577,8 @@ function checkCompose(y) {
           if (svcName && open) {
             const l = y.line(item);
             const text2 = y.lines[l - 1];
-            const fixable = (0, import_yaml.isScalar)(item) && String(item.value).split(":").length === 2;
-            const edits = fixable ? [{ start: l, end: l + 1, lines: [text2.replace(String(item.value), `127.0.0.1:${item.value}`)] }] : void 0;
+            const fixable2 = (0, import_yaml.isScalar)(item) && String(item.value).split(":").length === 2;
+            const edits = fixable2 ? [{ start: l, end: l + 1, lines: [text2.replace(String(item.value), `127.0.0.1:${item.value}`)] }] : void 0;
             add("DC004", l, `\`${name}\` publishes ${svcName} (port ${target}) on every network interface.`, edits);
           }
         }
@@ -7626,8 +7626,8 @@ function parseDockerfile(text2) {
   const lines = text2.split(/\r?\n/);
   const instrs = [];
   const stages = [];
-  const esc = escapeChar(lines);
-  const trailing = new RegExp(`${esc === "`" ? "`" : "\\\\"}\\s*$`);
+  const esc2 = escapeChar(lines);
+  const trailing = new RegExp(`${esc2 === "`" ? "`" : "\\\\"}\\s*$`);
   let i = 0;
   while (i < lines.length) {
     const raw = lines[i];
@@ -7932,6 +7932,61 @@ function checkKubernetes(y) {
           }
         }
       }
+    }
+  });
+  return out;
+}
+
+// ../core/src/secrets.ts
+function entropy(s) {
+  if (!s) return 0;
+  const n = /* @__PURE__ */ new Map();
+  for (const c2 of s) n.set(c2, (n.get(c2) ?? 0) + 1);
+  let h = 0;
+  for (const v of n.values()) h -= v / s.length * Math.log2(v / s.length);
+  return h;
+}
+function mask(value) {
+  if (value.length <= 8) return "*".repeat(value.length);
+  return value.slice(0, 4) + "*".repeat(Math.min(12, value.length - 4));
+}
+var SIGNATURES = [
+  { kind: "AWS access key", re: /\b(?:AKIA|ASIA|AGPA|AIDA|AROA)[0-9A-Z]{16}\b/g, severity: "critical" },
+  { kind: "GitHub token", re: /\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{50,255})\b/g, severity: "critical" },
+  { kind: "Stripe secret key", re: /\b[sr]k[-_](?:live|test)[-_][A-Za-z0-9]{10,}\b/g, severity: "critical" },
+  { kind: "Google API key", re: /\bAIza[0-9A-Za-z_-]{35}\b/g, severity: "high" },
+  { kind: "Slack token", re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g, severity: "high" },
+  { kind: "JSON web token", re: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, severity: "high" },
+  { kind: "npm token", re: /\bnpm_[A-Za-z0-9]{36}\b/g, severity: "high" }
+];
+var URI = /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|amqps?):\/\/[^\s:@/'"]+:([^\s@/'"]+)@/g;
+var PEM = /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/;
+var NAMED = /(?:pass(?:word|wd)?|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|credentials?)["']?\s*[:=]\s*["']?([A-Za-z0-9+/_\-=.]{20,})/gi;
+var PLACEHOLDER = /\$\{|\$\(|\{\{|<[^>]+>|^\$|^(?:x+|\*+|example|changeme|your[-_]|placeholder|dummy|test)/i;
+var isDigest = (v, before) => /sha(?:256|512)[:=]?$/i.test(before) || /^[0-9a-f]{40}$/.test(v) || /^[0-9a-f]{64}$/.test(v);
+function scanSecrets(text2) {
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  const push = (line, kind, severity, value) => {
+    const k = `${line}:${value}`;
+    if (seen.has(k)) return;
+    seen.add(k);
+    out.push({ line, kind, severity, value, masked: mask(value) });
+  };
+  const lines = text2.split(/\r?\n/);
+  lines.forEach((raw, i) => {
+    const line = i + 1;
+    for (const s of SIGNATURES) for (const m of raw.matchAll(s.re)) push(line, s.kind, s.severity, m[0]);
+    for (const m of raw.matchAll(URI)) if (!PLACEHOLDER.test(m[1])) push(line, "Password in a connection string", "high", m[1]);
+    if (PEM.test(raw)) {
+      let j = i;
+      while (j < lines.length && !/-----END /.test(lines[j])) j++;
+      push(line, "Private key", "critical", lines.slice(i + 1, j).join("\n").trim() || raw.trim());
+    }
+    for (const m of raw.matchAll(NAMED)) {
+      const v = m[1];
+      if (PLACEHOLDER.test(v) || isDigest(v, raw.slice(0, m.index)) || /^[A-Za-z]+$/.test(v) || v.includes("/") && v.split("/").length > 3) continue;
+      if (entropy(v) >= 3.5 && /\d/.test(v)) push(line, "High-entropy secret", "high", v);
     }
   });
   return out;
@@ -8242,13 +8297,13 @@ function parseSshd(text2) {
     const t = raw.replace(/#.*/, "").trim();
     if (!t) return;
     const m = t.match(/^(\S+)\s*(?:=\s*|\s+)(.*)$/) ?? [t, t, ""];
-    const key = m[1].toLowerCase();
-    if (key === "match") {
+    const key2 = m[1].toLowerCase();
+    if (key2 === "match") {
       match = m[2].trim();
       if (/^all$/i.test(match)) match = void 0;
       return;
     }
-    out.push({ key, value: m[2].trim(), line: i + 1, match });
+    out.push({ key: key2, value: m[2].trim(), line: i + 1, match });
   });
   return out;
 }
@@ -8290,15 +8345,15 @@ function checkSshd(text2) {
   const all = parseSshd(text2);
   const lines = text2.split(/\r?\n/);
   const out = [];
-  const sev = (id) => SSHD_RULES.find((r) => r.id === id).severity;
-  const add = (rule, line, message, edits, severity = sev(rule)) => out.push({ rule, severity, line, message, edits });
+  const sev2 = (id) => SSHD_RULES.find((r) => r.id === id).severity;
+  const add = (rule, line, message, edits, severity = sev2(rule)) => out.push({ rule, severity, line, message, edits });
   const global = all.filter((l) => !l.match);
   const first = /* @__PURE__ */ new Map();
   for (const l of global) if (!first.has(l.key)) first.set(l.key, l);
   const firstMatch = lines.findIndex((l) => /^\s*Match\s/i.test(l));
   const insertAt = firstMatch >= 0 ? firstMatch + 1 : lines.length + (lines.at(-1) === "" ? 0 : 1);
-  const setting = (key, good) => {
-    const f = first.get(key);
+  const setting = (key2, good) => {
+    const f = first.get(key2);
     return f ? [replaceLine(f.line, good, lines)] : [{ ...insertBefore(insertAt, [good]), merge: { key: "sshd-add", header: [] } }];
   };
   const shadowed = /* @__PURE__ */ new Set();
@@ -8312,14 +8367,14 @@ function checkSshd(text2) {
       add("SSH009", f.line, `\`${casing[l.key] ?? l.key} ${f.value}\` wins over \`${l.value}\` on line ${l.line}: sshd uses the first value it reads, so your later line does nothing.`, [deleteLines(f.line)], "high");
     } else add("SSH009", l.line, `\`${casing[l.key] ?? l.key} ${l.value}\` is ignored: line ${f.line} already set it to \`${f.value}\`, and the first value wins.`, [deleteLines(l.line)], "low");
   }
-  for (const [key, b] of Object.entries(BAD)) {
-    const f = first.get(key);
-    if (key === "passwordauthentication" && !f) {
-      add("SSH002", 1, "`PasswordAuthentication` isn't set, and the default is yes.", setting(key, b.good));
+  for (const [key2, b] of Object.entries(BAD)) {
+    const f = first.get(key2);
+    if (key2 === "passwordauthentication" && !f) {
+      add("SSH002", 1, "`PasswordAuthentication` isn't set, and the default is yes.", setting(key2, b.good));
       continue;
     }
-    if (f && b.value.test(f.value) && !isNo(f.value) && !shadowed.has(key)) add(b.rule, f.line, b.say, setting(key, b.good));
-    for (const m of all.filter((l) => l.match && l.key === key && b.value.test(l.value) && !isNo(l.value))) add(b.rule, m.line, `${b.say} (for \`Match ${m.match}\`)`, void 0, "medium");
+    if (f && b.value.test(f.value) && !isNo(f.value) && !shadowed.has(key2)) add(b.rule, f.line, b.say, setting(key2, b.good));
+    for (const m of all.filter((l) => l.match && l.key === key2 && b.value.test(l.value) && !isNo(l.value))) add(b.rule, m.line, `${b.say} (for \`Match ${m.match}\`)`, void 0, "medium");
   }
   const pam = first.get("usepam");
   const pw = first.get("passwordauthentication");
@@ -8346,29 +8401,256 @@ function checkSshd(text2) {
   return out;
 }
 
+// ../core/src/more.ts
+var ref6 = (label, url) => ({ label, url });
+var CIS4 = ref6("CIS Docker Benchmark", "https://www.cisecurity.org/benchmark/docker");
+var NSA2 = ref6("NSA/CISA Kubernetes Hardening Guide", "https://media.defense.gov/2022/Aug/29/2003066362/-1/-1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF");
+var RBAC2 = ref6("Kubernetes RBAC good practices", "https://kubernetes.io/docs/concepts/security/rbac-good-practices/");
+var OWASP_A10 = ref6("OWASP Top 10: Server-Side Request Forgery", "https://owasp.org/Top10/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/");
+var OWASP_A07 = ref6("OWASP Top 10: Identification and Authentication Failures", "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/");
+var MAN2 = ref6("sshd_config manual", "https://man.openbsd.org/sshd_config");
+var MORE_RULES = [
+  { id: "SEC001", kind: "any", title: "Credential written into the file", severity: "high", autofix: false, why: "A key, token, private key or password sits in plain text. Config files go into Git, images and CI logs, and anything that can read them can use the credential.", fix: "Revoke it, then load it from a secret store or an environment variable that is not committed.", refs: [OWASP_A07] },
+  { id: "DC009", kind: "compose", title: "Privilege gain not blocked", severity: "low", autofix: true, why: "Without `no-new-privileges`, a setuid program inside the container can raise the process above the user it started as.", fix: 'Add `security_opt: ["no-new-privileges:true"]`.', refs: [CIS4] },
+  { id: "DC010", kind: "compose", title: "No memory or CPU limit", severity: "low", autofix: false, why: "One runaway or attacked container can take all the memory of the host and stop every other service on it.", fix: "Set `mem_limit` and `cpus`, or `deploy.resources.limits`.", refs: [CIS4] },
+  { id: "DC011", kind: "compose", title: "Data store without a password", severity: "high", autofix: false, why: "Anything that can reach the container's port can read and change the data. On a shared network that includes every other service, so one compromised web container is enough.", fix: "Set the image's password variable from a secret, and keep the port off the host.", refs: [OWASP_A07] },
+  { id: "K8S016", kind: "kubernetes", title: "Role can grant itself more power", severity: "high", autofix: false, why: "`escalate`, `bind` and `impersonate` let a subject get permissions it was never given. A workload holding them can become cluster admin.", fix: "Remove the verb. Only a small, audited admin role should have it.", refs: [RBAC2] },
+  { id: "K8S017", kind: "kubernetes", title: "Role can read secrets or open shells in pods", severity: "medium", autofix: false, why: "`get` or `list` on secrets exposes every credential in the namespace. `pods/exec` and `pods/attach` run commands inside other workloads.", fix: "Name the exact secrets with `resourceNames`, and keep exec for people, not service accounts.", refs: [RBAC2, NSA2] },
+  { id: "K8S018", kind: "kubernetes", title: "Moving image tag may not be pulled", severity: "low", autofix: false, why: "With a tag that moves (or no tag) and `imagePullPolicy` other than `Always`, each node keeps whichever copy it pulled first, so nodes run different code.", fix: "Pin a version tag or digest.", refs: [NSA2] },
+  { id: "NG012", kind: "nginx", title: "No request rate limit", severity: "medium", autofix: false, why: "A server that forwards requests to an application with no `limit_req` lets one client send as many as the connection allows. That is brute force on logins and cheap denial of service.", fix: "Define `limit_req_zone` in `http` and apply `limit_req` in the server or location.", refs: [ref6("nginx limit_req", "https://nginx.org/en/docs/http/ngx_http_limit_req_module.html")] },
+  { id: "NG013", kind: "nginx", title: "Upstream chosen by the request", severity: "high", autofix: false, why: "When `proxy_pass` takes its host from `$arg_*`, `$http_*` or the Host header, a visitor decides where nginx connects. That is server-side request forgery: it can reach internal services and cloud metadata.", fix: "Use a fixed upstream, or map the visitor's value to a short list of allowed hosts.", refs: [OWASP_A10] },
+  { id: "SSH013", kind: "sshd", title: "Server can be used as a tunnel", severity: "medium", autofix: false, why: "`AllowTcpForwarding`, `GatewayPorts` and `PermitTunnel` together turn the server into a relay into the network behind it for anyone who can log in.", fix: "Set `AllowTcpForwarding no`, `GatewayPorts no` and `PermitTunnel no`, and allow forwarding only inside a `Match` block for the users who need it.", refs: [MAN2] }
+];
+var sev = (id) => MORE_RULES.find((r) => r.id === id).severity;
+var base = (image) => image.split("@")[0].split("/").pop().split(":")[0].toLowerCase();
+function storeOf(image) {
+  const b = base(image);
+  if (/^(postgres|postgresql|postgis|timescaledb|pgvector)$/.test(b)) return "postgres";
+  if (/^(mysql|mariadb|percona|mysql-server)$/.test(b)) return "mysql";
+  if (/^(redis|redis-stack|redis-stack-server|valkey|keydb)$/.test(b)) return "redis";
+  if (/^(mongo|mongodb|mongodb-community-server)$/.test(b)) return "mongo";
+  return void 0;
+}
+var STORE_NAME = { postgres: "PostgreSQL", mysql: "MySQL", redis: "Redis", mongo: "MongoDB" };
+function openStore(store, env, command) {
+  const has = (...ks) => ks.some((k) => (env.get(k) ?? "") !== "");
+  const yes = (k) => /^(yes|true|1)$/i.test(env.get(k) ?? "");
+  if (store === "postgres") {
+    if (/^trust$/i.test(env.get("POSTGRES_HOST_AUTH_METHOD") ?? "")) return "it trusts every connection (`POSTGRES_HOST_AUTH_METHOD=trust`)";
+    if (yes("ALLOW_EMPTY_PASSWORD")) return "it allows an empty password";
+    if (!has("POSTGRES_PASSWORD", "POSTGRES_PASSWORD_FILE", "POSTGRESQL_PASSWORD", "POSTGRESQL_POSTGRES_PASSWORD")) return "no `POSTGRES_PASSWORD` is set";
+  }
+  if (store === "mysql") {
+    if (yes("MYSQL_ALLOW_EMPTY_PASSWORD") || yes("MARIADB_ALLOW_EMPTY_ROOT_PASSWORD") || yes("ALLOW_EMPTY_PASSWORD")) return "it allows an empty root password";
+    if (!has("MYSQL_ROOT_PASSWORD", "MYSQL_ROOT_PASSWORD_FILE", "MYSQL_RANDOM_ROOT_PASSWORD", "MARIADB_ROOT_PASSWORD", "MARIADB_ROOT_PASSWORD_FILE", "MARIADB_RANDOM_ROOT_PASSWORD", "MYSQL_PASSWORD")) return "no root password is set";
+  }
+  if (store === "redis") {
+    if (yes("ALLOW_EMPTY_PASSWORD")) return "it allows an empty password";
+    if (!/requirepass|--aclfile|ACL/i.test(command) && !has("REDIS_PASSWORD", "REDIS_PASSWORD_FILE") && !/requirepass/i.test(env.get("REDIS_ARGS") ?? "")) return "it has no `requirepass`";
+  }
+  if (store === "mongo") {
+    if (!/--auth\b/.test(command) && !has("MONGO_INITDB_ROOT_PASSWORD", "MONGO_INITDB_ROOT_PASSWORD_FILE", "MONGODB_ROOT_PASSWORD", "MONGODB_ROOT_PASSWORD_FILE")) return "authentication is not turned on";
+  }
+  return void 0;
+}
+function envOf(s) {
+  const m = /* @__PURE__ */ new Map();
+  const env = get(s, "environment");
+  if ((0, import_yaml.isMap)(env)) for (const it of env.items) m.set(String(scalar(it.key)), String(scalar(it.value) ?? ""));
+  if ((0, import_yaml.isSeq)(env)) {
+    for (const it of env.items) if ((0, import_yaml.isScalar)(it)) m.set(String(it.value).split("=")[0], String(it.value).split("=").slice(1).join("="));
+  }
+  return m;
+}
+function commandOf(s) {
+  const parts = [];
+  for (const k of ["command", "entrypoint"]) {
+    const v = get(s, k);
+    if ((0, import_yaml.isScalar)(v)) parts.push(String(v.value));
+    if ((0, import_yaml.isSeq)(v)) {
+      for (const x of v.items) if ((0, import_yaml.isScalar)(x)) parts.push(String(x.value));
+    }
+  }
+  return parts.join(" ");
+}
+function composeMore(y) {
+  const out = [];
+  const add = (rule, line, message, edits) => out.push({ rule, severity: sev(rule), line, message, edits });
+  for (const doc of y.docs) {
+    const services = get(doc.contents, "services");
+    if (!(0, import_yaml.isMap)(services)) continue;
+    for (const svc of services.items) {
+      const name = String(scalar(svc.key));
+      const s = svc.value;
+      if (!(0, import_yaml.isMap)(s)) continue;
+      const at = y.line(svc);
+      const sec = get(s, "security_opt");
+      const hasNnp = (0, import_yaml.isSeq)(sec) && sec.items.some((o) => (0, import_yaml.isScalar)(o) && /^no-new-privileges(:|=)?(true)?$/.test(String(o.value)));
+      if (!hasNnp) {
+        const ind = y.indent(s);
+        let edits;
+        if (!sec && !s.flow) edits = [{ start: y.lastLine(s) + 1, end: y.lastLine(s) + 1, lines: [`${ind}security_opt:`, `${ind}  - no-new-privileges:true`] }];
+        else if ((0, import_yaml.isSeq)(sec) && !sec.flow && sec.items.length) {
+          const last = sec.items[sec.items.length - 1];
+          const text2 = y.lines[y.line(last) - 1] ?? "";
+          const dash = text2.match(/^(\s*-\s+)/);
+          if (dash) edits = [{ start: y.line(last) + 1, end: y.line(last) + 1, lines: [`${dash[1]}no-new-privileges:true`] }];
+        }
+        add("DC009", at, `\`${name}\` can gain privileges through setuid programs.`, edits);
+      }
+      const limits = get(s, "deploy", "resources", "limits");
+      const hasLimit = !!(scalar(get(s, "mem_limit")) || scalar(get(s, "cpus")) || scalar(get(s, "cpu_count")) || scalar(get(s, "memswap_limit")) || (0, import_yaml.isMap)(limits) && (get(limits, "memory") || get(limits, "cpus")));
+      if (!hasLimit) add("DC010", at, `\`${name}\` has no memory or CPU limit.`);
+      const image = scalar(get(s, "image"));
+      const store = typeof image === "string" ? storeOf(image) : void 0;
+      if (store) {
+        const why = openStore(store, envOf(s), commandOf(s));
+        if (why) add("DC011", y.line(pairOf(s, "image")), `\`${name}\` runs ${STORE_NAME[store]} and ${why}.`);
+      }
+    }
+  }
+  return out;
+}
+var WORKLOADS2 = /* @__PURE__ */ new Set(["Pod", "Deployment", "StatefulSet", "DaemonSet", "ReplicaSet", "Job", "CronJob", "ReplicationController"]);
+var items = (n) => (0, import_yaml.isSeq)(n) ? n.items.filter(import_yaml.isScalar).map((x) => String(x.value)) : [];
+function rbacRules(y, root) {
+  const rules = get(root, "rules");
+  if (!(0, import_yaml.isSeq)(rules)) return [];
+  return rules.items.map((r) => ({ verbs: items(get(r, "verbs")), resources: items(get(r, "resources")), groups: items(get(r, "apiGroups")), line: y.line(r) }));
+}
+var ESCALATING = /* @__PURE__ */ new Set(["escalate", "bind", "impersonate"]);
+var readsSecrets = (r) => r.resources.includes("secrets") && r.verbs.some((v) => ["get", "list", "watch", "*"].includes(v));
+var opensShell = (r) => r.resources.some((x) => x === "pods/exec" || x === "pods/attach" || x === "pods/portforward") && r.verbs.some((v) => ["create", "get", "*"].includes(v));
+var escalates = (r) => r.verbs.some((v) => ESCALATING.has(v));
+var sensitive = (r) => readsSecrets(r) || opensShell(r);
+function k8sMore(y) {
+  const out = [];
+  const add = (rule, line, message, severity = sev(rule)) => out.push({ rule, severity, line, message });
+  for (const doc of y.docs) {
+    const root = doc.contents;
+    if (!(0, import_yaml.isMap)(root)) continue;
+    const kind = String(scalar(get(root, "kind")) ?? "");
+    const name = String(scalar(get(root, "metadata", "name")) ?? kind);
+    if (kind === "Role" || kind === "ClusterRole") {
+      for (const r of rbacRules(y, root)) {
+        const bad = r.verbs.filter((v) => ESCALATING.has(v));
+        if (bad.length) add("K8S016", r.line, `\`${kind} ${name}\` allows ${bad.map((b) => `\`${b}\``).join(", ")}.`, kind === "ClusterRole" ? "critical" : "high");
+        if (sensitive(r)) add("K8S017", r.line, `\`${kind} ${name}\` ${readsSecrets(r) ? "can read secrets" : "can open a shell in pods"}.`, kind === "ClusterRole" ? "high" : "medium");
+      }
+    }
+    const podPath = kind === "Pod" ? ["spec"] : kind === "CronJob" ? ["spec", "jobTemplate", "spec", "template", "spec"] : ["spec", "template", "spec"];
+    if (!WORKLOADS2.has(kind)) continue;
+    const pod = get(root, ...podPath);
+    if (!(0, import_yaml.isMap)(pod)) continue;
+    for (const group of ["containers", "initContainers"]) {
+      const list = get(pod, group);
+      if (!(0, import_yaml.isSeq)(list)) continue;
+      for (const c2 of list.items) {
+        if (!(0, import_yaml.isMap)(c2)) continue;
+        const image = scalar(get(c2, "image"));
+        const policy = scalar(get(c2, "imagePullPolicy"));
+        if (typeof image !== "string" || image.includes("@sha256:")) continue;
+        const tag = image.split("/").pop().split(":")[1];
+        if ((!tag || tag === "latest") && policy && policy !== "Always") add("K8S018", y.line(pairOf(c2, "imagePullPolicy")), `\`${image}\` can change, but \`imagePullPolicy: ${policy}\` keeps the first copy each node pulled.`);
+      }
+    }
+  }
+  return out;
+}
+var VISITOR = /^(arg_\w+|args|query_string|http_\w+|host|http_host|request_uri|uri|document_uri|cookie_\w+|request)$/;
+function nginxMore(text2) {
+  const { root } = parseNginx(text2);
+  const out = [];
+  const add = (rule, line, message) => out.push({ rule, severity: sev(rule), line, message });
+  const limited = (d) => {
+    for (let b = d; b; b = b.parent) if ((b.block ?? []).some((c2) => c2.name === "limit_req")) return true;
+    return root.some((c2) => c2.name === "limit_req");
+  };
+  const http = root.find((d) => d.name === "http");
+  const httpLimited = !!http?.block?.some((c2) => c2.name === "limit_req");
+  const seen = /* @__PURE__ */ new Set();
+  walk(root, (d) => {
+    if (d.name !== "proxy_pass" && d.name !== "fastcgi_pass" && d.name !== "uwsgi_pass") return;
+    const target = d.args[0] ?? "";
+    if (d.name === "proxy_pass") {
+      const hostPart = target.replace(/^[a-z]+:\/\//i, "").split("/")[0];
+      const bad = [...hostPart.matchAll(/\$\{?(\w+)\}?/g)].map((m) => m[1]).find((v) => VISITOR.test(v));
+      if (bad) add("NG013", d.line, `\`proxy_pass ${target}\` takes the upstream from \`$${bad}\`, which the visitor controls.`);
+    }
+    let srv = d.parent;
+    while (srv && srv.name !== "server") srv = srv.parent;
+    if (srv && !seen.has(srv) && !limited(d.parent) && !httpLimited) {
+      seen.add(srv);
+      add("NG012", srv.line, "This server forwards requests with no `limit_req` anywhere above or inside it.");
+    }
+  });
+  return out;
+}
+function sshdMore(text2) {
+  const all = parseSshd(text2).filter((l) => !l.match);
+  const first = (k) => all.find((l) => l.key === k);
+  const fwd = first("allowtcpforwarding");
+  const gw = first("gatewayports");
+  const tun = first("permittunnel");
+  const fwdOn = !fwd || /^(yes|all|remote)$/i.test(fwd.value);
+  const gwOn = !!gw && /^(yes|clientspecified)$/i.test(gw.value);
+  const tunOn = !!tun && /^(yes|point-to-point|ethernet)$/i.test(tun.value);
+  if (fwdOn && (gwOn || tunOn)) {
+    const l = [gw, tun].filter((x) => x && /^(yes|clientspecified|point-to-point|ethernet)$/i.test(x.value))[0];
+    return [{ rule: "SSH013", severity: sev("SSH013"), line: l.line, message: `Forwarding is allowed${gwOn ? ", forwarded ports are open to the network" : ""}${tunOn ? ", and tunnel devices are allowed" : ""}.` }];
+  }
+  return [];
+}
+function checkMore(kind, text2, y) {
+  if (kind === "compose" && y) return composeMore(y);
+  if (kind === "kubernetes" && y) return k8sMore(y);
+  if (kind === "nginx") return nginxMore(text2);
+  if (kind === "sshd") return sshdMore(text2);
+  return [];
+}
+var SECRET_RULES = /* @__PURE__ */ new Set(["DC005", "K8S011", "DF003", "DF013"]);
+function checkSecrets(text2, existing) {
+  const taken = new Set(existing.filter((f) => SECRET_RULES.has(f.rule)).map((f) => f.line));
+  const lines = /* @__PURE__ */ new Set();
+  const out = [];
+  for (const h of scanSecrets(text2)) {
+    if (taken.has(h.line) || lines.has(h.line)) continue;
+    lines.add(h.line);
+    out.push({ rule: "SEC001", severity: h.severity, line: h.line, message: `Looks like a ${h.kind.toLowerCase()}: \`${h.masked}\`.` });
+  }
+  return out;
+}
+
 // ../core/src/audit.ts
-var RULES = [...DOCKERFILE_RULES, ...COMPOSE_RULES, ...KUBERNETES_RULES, ...NGINX_RULES, ...SSHD_RULES];
+var RULES = [...DOCKERFILE_RULES, ...COMPOSE_RULES, ...KUBERNETES_RULES, ...NGINX_RULES, ...SSHD_RULES, ...MORE_RULES];
 var RULE = Object.fromEntries(RULES.map((r) => [r.id, r]));
 var KIND_NAME = { dockerfile: "Dockerfile", compose: "Docker Compose", kubernetes: "Kubernetes", nginx: "nginx", sshd: "SSH server" };
 var NOT_CONFIG = /\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|rb|java|kt|cs|php|sh|bash|ps1|md|mdx|txt|rst|adoc|html?|css|json|toml|lock|snap|orig|rej|bak|swp|tmp|diff|patch|ya?ml|xml|ini|j2|tpl|tmpl)$/;
 function detect(name, text2) {
-  const base = name.split(/[\\/]/).pop().toLowerCase();
-  if (/\.dockerfile$|^(docker|container)file$/.test(base) || /^(docker|container)file[.-]/.test(base) && !NOT_CONFIG.test(base)) return "dockerfile";
-  if (NOT_CONFIG.test(base) && !/\.ya?ml$/.test(base)) return null;
-  if (/^(docker-)?compose(\.[\w-]+)?\.ya?ml$/.test(base)) return "compose";
-  if (/sshd_config|sshd.*\.conf$/.test(base)) return "sshd";
-  if (/\.ya?ml$/.test(base) || /^\s*(apiVersion|services|kind):/m.test(text2)) {
+  const base2 = name.split(/[\\/]/).pop().toLowerCase();
+  if (/\.dockerfile$|^(docker|container)file$/.test(base2) || /^(docker|container)file[.-]/.test(base2) && !NOT_CONFIG.test(base2)) return "dockerfile";
+  if (NOT_CONFIG.test(base2) && !/\.ya?ml$/.test(base2)) return null;
+  if (/^(docker-)?compose(\.[\w-]+)?\.ya?ml$/.test(base2)) return "compose";
+  if (/sshd_config|sshd.*\.conf$/.test(base2)) return "sshd";
+  if (/\.ya?ml$/.test(base2) || /^\s*(apiVersion|services|kind):/m.test(text2)) {
     if (/^apiVersion:/m.test(text2) && /^kind:/m.test(text2)) return "kubernetes";
     if (/^services:/m.test(text2)) return "compose";
-    if (/\.ya?ml$/.test(base)) return null;
+    if (/\.ya?ml$/.test(base2)) return null;
   }
-  if (/nginx|\.conf$/.test(base) && /^\s*(server|http|location|upstream|events)\b[^;{\n]*\{/m.test(text2)) return "nginx";
+  if (/nginx|\.conf$/.test(base2) && /^\s*(server|http|location|upstream|events)\b[^;{\n]*\{/m.test(text2)) return "nginx";
   if (/^\s*FROM\s+\S+/im.test(text2) && /^\s*(RUN|CMD|COPY|ENTRYPOINT)\s/im.test(text2)) return "dockerfile";
   if (/\b(server|http)\s*\{/.test(text2) && /;\s*$/m.test(text2)) return "nginx";
   if (looksLikeSshd(text2)) return "sshd";
   return null;
 }
 var WEIGHT = { critical: 30, high: 12, medium: 5, low: 1 };
+var penalty = (findings) => findings.reduce((s, f) => s + WEIGHT[f.severity], 0);
+function stackGrade(findings) {
+  const score = Math.round(100 / (1 + penalty(findings) / 60));
+  const critical = findings.some((f) => f.severity === "critical");
+  const g = score >= 90 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : score >= 40 ? "D" : "F";
+  return { score, grade: critical && "ABC".includes(g) ? "D" : g };
+}
 function grade(findings) {
   const score = Math.max(0, 100 - findings.reduce((s, f) => s + WEIGHT[f.severity], 0));
   const critical = findings.some((f) => f.severity === "critical");
@@ -8379,6 +8661,7 @@ function audit(name, text2, forceKind) {
   const kind = forceKind ?? detect(name, text2);
   let findings = [];
   const errors = [];
+  let y;
   if (kind === "dockerfile") findings = checkDockerfile(text2);
   else if (kind === "nginx") {
     const r = checkNginx(text2);
@@ -8386,10 +8669,14 @@ function audit(name, text2, forceKind) {
     errors.push(...r.errors);
   } else if (kind === "sshd") findings = checkSshd(text2);
   else if (kind === "compose" || kind === "kubernetes") {
-    const y = new Yaml(text2);
+    y = new Yaml(text2);
     errors.push(...y.errors);
     if (!errors.length) findings = kind === "compose" ? checkCompose(y) : checkKubernetes(y);
     if (kind === "compose" && !y.docs.some((d) => (0, import_yaml.isMap)(get(d.contents, "services")))) errors.push("No `services:` found, so this doesn't look like a compose file.");
+  }
+  if (kind && !errors.length) {
+    findings.push(...checkMore(kind, text2, y));
+    findings.push(...checkSecrets(text2, findings));
   }
   findings.sort((a, b) => a.line - b.line || SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity]);
   return { name, kind, findings, errors, ...grade(findings) };
@@ -8521,6 +8808,632 @@ ${r.refs.map((x) => `- [${x.label}](${x.url})`).join("\n")}` },
   };
 }
 
+// ../core/src/policy.ts
+var import_yaml2 = __toESM(require_dist(), 1);
+var EMPTY_POLICY = { disable: [], ignore: [], severity: {}, requireReason: false };
+var SEVS = /* @__PURE__ */ new Set(["low", "medium", "high", "critical"]);
+var ID = /^(?:[A-Z]{2,5}\d{3}|CH-[A-Z]+)$/;
+function parsePolicy(text2) {
+  const policy = { disable: [], ignore: [], severity: {}, requireReason: false };
+  const errors = [];
+  let doc;
+  try {
+    doc = (0, import_yaml2.parse)(text2);
+  } catch (e) {
+    return { policy, errors: [`Not valid YAML: ${e.message.split("\n")[0]}`] };
+  }
+  if (doc === null || doc === void 0) return { policy, errors };
+  if (typeof doc !== "object" || Array.isArray(doc)) return { policy, errors: ["The policy must be a map."] };
+  const d = doc;
+  for (const k of Object.keys(d)) if (!["version", "disable", "ignore", "severity", "failOn", "requireReason"].includes(k)) errors.push(`Unknown key \`${k}\`.`);
+  if (d.disable !== void 0) {
+    if (!Array.isArray(d.disable)) errors.push("`disable` must be a list of rule ids.");
+    else for (const r of d.disable) {
+      if (typeof r === "string" && ID.test(r)) policy.disable.push(r);
+      else errors.push(`\`${String(r)}\` is not a rule id.`);
+    }
+  }
+  if (d.ignore !== void 0) {
+    if (!Array.isArray(d.ignore)) errors.push("`ignore` must be a list.");
+    else for (const it of d.ignore) {
+      const o = it;
+      if (typeof o?.rule !== "string" || !ID.test(o.rule)) errors.push(`An ignore entry needs a rule id (got \`${String(o?.rule)}\`).`);
+      else policy.ignore.push({ rule: o.rule, file: typeof o.file === "string" ? o.file : void 0, reason: typeof o.reason === "string" ? o.reason : void 0 });
+    }
+  }
+  if (d.severity !== void 0) {
+    if (typeof d.severity !== "object" || d.severity === null || Array.isArray(d.severity)) errors.push("`severity` must map rule ids to a level.");
+    else for (const [r, v] of Object.entries(d.severity)) {
+      if (ID.test(r) && SEVS.has(String(v))) policy.severity[r] = v;
+      else errors.push(`\`${r}: ${String(v)}\` is not a rule id with low, medium, high or critical.`);
+    }
+  }
+  if (d.failOn !== void 0) {
+    if (SEVS.has(String(d.failOn))) policy.failOn = d.failOn;
+    else errors.push("`failOn` must be low, medium, high or critical.");
+  }
+  if (d.requireReason !== void 0) policy.requireReason = d.requireReason === true;
+  return { policy, errors };
+}
+function inlineIgnores(text2) {
+  const out = [];
+  const lines = text2.split(/\r?\n/);
+  lines.forEach((raw, i) => {
+    const m = raw.match(/(?:#|\/\/)\s*redline-ignore(-file)?\b\s*:?\s*([A-Za-z0-9,\s-]*?)\s*(?:reason\s*=\s*"([^"]*)")?\s*$/i);
+    if (!m) return;
+    const ids = (m[2] ?? "").split(/[\s,]+/).filter((x) => ID.test(x.toUpperCase())).map((x) => x.toUpperCase());
+    const standalone = /^\s*(#|\/\/)/.test(raw);
+    let target = i + 1;
+    if (standalone) {
+      target = i + 2;
+      while (target <= lines.length && (/^\s*$/.test(lines[target - 1]) || /^\s*(#|\/\/)/.test(lines[target - 1]))) target++;
+    }
+    out.push({ rules: ids.length ? new Set(ids) : "all", reason: m[3], line: i + 1, target, wholeFile: !!m[1] });
+  });
+  return out;
+}
+var fileMatches = (pattern, name) => {
+  if (!pattern) return true;
+  const n = name.replace(/\\/g, "/");
+  if (!pattern.includes("*")) return n === pattern || n.endsWith("/" + pattern);
+  const re = new RegExp("^(?:.*/)?" + pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "<<any>>").replace(/\*/g, "[^/]*").replace(/<<any>>/g, ".*") + "$");
+  return re.test(n);
+};
+function applyPolicy(report, text2, policy = EMPTY_POLICY) {
+  const inline = inlineIgnores(text2);
+  const kept = [];
+  const suppressed = [];
+  for (const f0 of report.findings) {
+    const f = policy.severity[f0.rule] ? { ...f0, severity: policy.severity[f0.rule] } : f0;
+    if (policy.disable.includes(f.rule)) {
+      suppressed.push({ rule: f.rule, line: f.line, by: "policy", reason: "disabled in the policy" });
+      continue;
+    }
+    const pol = policy.ignore.find((i) => i.rule === f.rule && fileMatches(i.file, report.name) && (!policy.requireReason || i.reason));
+    if (pol) {
+      suppressed.push({ rule: f.rule, line: f.line, by: "policy", reason: pol.reason });
+      continue;
+    }
+    const inl = inline.find((i) => (i.rules === "all" || i.rules.has(f.rule)) && (i.wholeFile || f.line <= i.target && (f.endLine ?? f.line) >= i.target) && (!policy.requireReason || i.reason));
+    if (inl) {
+      suppressed.push({ rule: f.rule, line: f.line, by: "inline", reason: inl.reason });
+      continue;
+    }
+    kept.push(f);
+  }
+  return { ...report, findings: kept, suppressed: [...report.suppressed ?? [], ...suppressed], ...grade(kept) };
+}
+
+// ../core/src/stack.ts
+var CRITICAL_PATH = /^\/(|etc|root|proc|sys|boot|dev|var\/run\/docker\.sock|var\/run|run\/docker\.sock|run\/containerd.*|var\/lib\/kubelet.*|var\/lib\/docker.*|home)\/?$/;
+var SOCKET = /docker\.sock$|containerd\.sock$/;
+var DANGEROUS_CAPS3 = /^(ALL|SYS_ADMIN)$/i;
+var hostPath = (p) => SOCKET.test(p) || CRITICAL_PATH.test(p);
+var rootUser = (u) => u === void 0 || u === null || u === "" || /^(root|0)(:.*)?$/.test(String(u));
+function composeModel(f, y, out) {
+  for (const doc of y.docs) {
+    const services = get(doc.contents, "services");
+    if (!(0, import_yaml.isMap)(services)) continue;
+    const topNets = get(doc.contents, "networks");
+    void topNets;
+    for (const svc of services.items) {
+      const s = svc.value;
+      if (!(0, import_yaml.isMap)(s)) continue;
+      const name = String(scalar(svc.key));
+      const env = envOf(s);
+      const image = String(scalar(get(s, "image")) ?? "");
+      const nets = (0, import_yaml.isMap)(get(s, "networks")) ? get(s, "networks").items.map((p) => String(scalar(p.key))) : (0, import_yaml.isSeq)(get(s, "networks")) ? get(s, "networks").items.filter(import_yaml.isScalar).map((x) => String(x.value)) : ["default"];
+      const store = image ? storeOf(image) : void 0;
+      const mounts = [];
+      const vols = get(s, "volumes");
+      if ((0, import_yaml.isSeq)(vols)) {
+        for (const v of vols.items) {
+          const src = (0, import_yaml.isScalar)(v) ? String(v.value).split(":")[0] : String(scalar(get(v, "source")) ?? "");
+          if (src.startsWith("/") && hostPath(src)) mounts.push({ path: src, line: y.line(v) });
+        }
+      }
+      let cap;
+      const caps = get(s, "cap_add");
+      if ((0, import_yaml.isSeq)(caps)) {
+        for (const c2 of caps.items) if ((0, import_yaml.isScalar)(c2) && DANGEROUS_CAPS3.test(String(c2.value).replace(/^CAP_/, ""))) cap = y.line(c2);
+      }
+      let secret;
+      for (const [k, v] of env) if (SECRET_KEY.test(k) && !/_FILE$/i.test(k) && looksLiteral(v)) secret = { key: k, line: y.lines.findIndex((l) => l.includes(k)) + 1 || y.line(svc) };
+      const priv = pairOf(s, "privileged");
+      out.push({
+        id: `compose:${f.name}:${name}`,
+        file: f.name,
+        line: y.line(svc),
+        name,
+        ns: "",
+        from: "compose",
+        image,
+        store,
+        open: store ? openStore(store, env, commandOf(s)) : void 0,
+        env,
+        secret,
+        nets,
+        privileged: truthy(priv?.value) ? y.line(priv) : void 0,
+        cap,
+        mounts,
+        root: rootUser(scalar(get(s, "user"))) ? y.line(svc) : void 0,
+        labels: {},
+        sa: "",
+        answers: [name],
+        hostNs: ["network_mode", "pid", "ipc"].some((k) => scalar(get(s, k)) === "host") ? y.line(svc) : void 0
+      });
+    }
+  }
+}
+var WORKLOADS3 = /* @__PURE__ */ new Set(["Pod", "Deployment", "StatefulSet", "DaemonSet", "ReplicaSet", "Job", "CronJob", "ReplicationController"]);
+function k8sModel(f, y, svcs, ksvc, entries, roles, binds) {
+  for (const doc of y.docs) {
+    const root = doc.contents;
+    if (!(0, import_yaml.isMap)(root)) continue;
+    const kind = String(scalar(get(root, "kind")) ?? "");
+    const name = String(scalar(get(root, "metadata", "name")) ?? kind);
+    const ns = String(scalar(get(root, "metadata", "namespace")) ?? "default");
+    const line = y.line(root);
+    if (kind === "Service") {
+      const sel = get(root, "spec", "selector");
+      const selector = {};
+      if ((0, import_yaml.isMap)(sel)) for (const p of sel.items) selector[String(scalar(p.key))] = String(scalar(p.value));
+      ksvc.push({ name, ns, selector, file: f.name, line });
+    }
+    if (kind === "Ingress") {
+      const tls = (0, import_yaml.isSeq)(get(root, "spec", "tls")) && get(root, "spec", "tls").items.length > 0;
+      const targets = [];
+      const rules = get(root, "spec", "rules");
+      if ((0, import_yaml.isSeq)(rules)) for (const r of rules.items) {
+        const paths = get(r, "http", "paths");
+        if ((0, import_yaml.isSeq)(paths)) for (const p of paths.items) {
+          const b = scalar(get(p, "backend", "service", "name")) ?? scalar(get(p, "backend", "serviceName"));
+          if (typeof b === "string") targets.push({ host: b, line: y.line(p) });
+        }
+      }
+      const dflt = scalar(get(root, "spec", "defaultBackend", "service", "name"));
+      if (typeof dflt === "string") targets.push({ host: dflt, line });
+      const limited = /nginx\.ingress\.kubernetes\.io\/limit-(rps|rpm|connections)/.test(f.text);
+      entries.push({ id: `ingress:${f.name}:${name}`, file: f.name, line, label: `Ingress ${name}`, port: tls ? "443" : "80", tls, limited, targets, kind: "ingress" });
+    }
+    if (kind === "Role" || kind === "ClusterRole") roles.push({ kind, name, ns: kind === "Role" ? ns : "", rules: rbacRules(y, root), file: f.name });
+    if (kind === "RoleBinding" || kind === "ClusterRoleBinding") {
+      const subs = get(root, "subjects");
+      const subjects = [];
+      if ((0, import_yaml.isSeq)(subs)) {
+        for (const s of subs.items) if (scalar(get(s, "kind")) === "ServiceAccount") subjects.push({ name: String(scalar(get(s, "name"))), ns: String(scalar(get(s, "namespace")) ?? ns) });
+      }
+      binds.push({ name, subjects, role: { kind: String(scalar(get(root, "roleRef", "kind")) ?? "Role"), name: String(scalar(get(root, "roleRef", "name"))) }, file: f.name, line });
+    }
+    const podPath = kind === "Pod" ? ["spec"] : kind === "CronJob" ? ["spec", "jobTemplate", "spec", "template", "spec"] : ["spec", "template", "spec"];
+    if (!WORKLOADS3.has(kind)) continue;
+    const pod = get(root, ...podPath);
+    if (!(0, import_yaml.isMap)(pod)) continue;
+    const meta = kind === "Pod" ? get(root, "metadata", "labels") : get(root, ...podPath.slice(0, -1), "metadata", "labels");
+    const labels = {};
+    if ((0, import_yaml.isMap)(meta)) for (const p of meta.items) labels[String(scalar(p.key))] = String(scalar(p.value));
+    const podSc = get(pod, "securityContext");
+    const podNonRoot = truthy(get(podSc, "runAsNonRoot")) || Number(scalar(get(podSc, "runAsUser"))) > 0;
+    const env = /* @__PURE__ */ new Map();
+    let image = "";
+    let privileged;
+    let cap;
+    let root0;
+    let secret;
+    const containers = get(pod, "containers");
+    if ((0, import_yaml.isSeq)(containers)) {
+      for (const c2 of containers.items) {
+        if (!(0, import_yaml.isMap)(c2)) continue;
+        image ||= String(scalar(get(c2, "image")) ?? "");
+        const sc = get(c2, "securityContext");
+        if (truthy(get(sc, "privileged"))) privileged = y.line(pairOf(sc, "privileged"));
+        const adds = get(sc, "capabilities", "add");
+        if ((0, import_yaml.isSeq)(adds)) {
+          for (const a of adds.items) if ((0, import_yaml.isScalar)(a) && DANGEROUS_CAPS3.test(String(a.value))) cap = y.line(a);
+        }
+        const nonRoot = podNonRoot || truthy(get(sc, "runAsNonRoot")) || Number(scalar(get(sc, "runAsUser"))) > 0;
+        if (!nonRoot) root0 ??= y.line(pairOf(c2, "image") ?? c2);
+        const e = get(c2, "env");
+        if ((0, import_yaml.isSeq)(e)) for (const it of e.items) {
+          const k = String(scalar(get(it, "name")) ?? "");
+          const v = scalar(get(it, "value"));
+          env.set(k, typeof v === "string" ? v : get(it, "valueFrom") ? "${from-secret}" : "");
+          if (SECRET_KEY.test(k) && typeof v === "string" && looksLiteral(v)) secret = { key: k, line: y.line(pairOf(it, "value")) };
+        }
+      }
+    }
+    const mounts = [];
+    const vols = get(pod, "volumes");
+    if ((0, import_yaml.isSeq)(vols)) for (const v of vols.items) {
+      const p = scalar(get(v, "hostPath", "path"));
+      if (typeof p === "string" && hostPath(p)) mounts.push({ path: p, line: y.line(pairOf(get(v, "hostPath"), "path") ?? v) });
+    }
+    const store = image ? storeOf(image) : void 0;
+    const hostNs = ["hostNetwork", "hostPID", "hostIPC"].find((k) => truthy(get(pod, k)));
+    svcs.push({
+      id: `k8s:${f.name}:${name}`,
+      file: f.name,
+      line,
+      name,
+      ns,
+      from: "kubernetes",
+      image,
+      store,
+      open: store ? openStore(store, env, "") : void 0,
+      env,
+      secret,
+      nets: [ns],
+      privileged,
+      cap,
+      mounts,
+      root: root0,
+      labels,
+      sa: String(scalar(get(pod, "serviceAccountName")) ?? "default"),
+      answers: [name],
+      hostNs: hostNs ? y.line(pairOf(pod, hostNs)) : void 0
+    });
+  }
+}
+function nginxModel(f, entries) {
+  const { root } = parseNginx(f.text);
+  const upstreams = /* @__PURE__ */ new Map();
+  walk(root, (d) => {
+    if (d.name === "upstream" && d.block) upstreams.set(d.args[0], d.block.filter((s) => s.name === "server").map((s) => s.args[0]?.split(":")[0] ?? ""));
+  });
+  const httpLimit = !!root.find((d) => d.name === "http")?.block?.some((c2) => c2.name === "limit_req");
+  walk(root, (d) => {
+    if (d.name !== "server" || !d.block || d.parent?.name === "upstream") return;
+    const listens = d.block.filter((c2) => c2.name === "listen");
+    const tls = listens.some((l) => l.args.includes("ssl")) || d.block.some((c2) => c2.name === "ssl_certificate");
+    const targets = [];
+    let limited = httpLimit || d.block.some((c2) => c2.name === "limit_req");
+    walk(d.block, (c2) => {
+      if (c2.name === "limit_req") limited = true;
+      if (c2.name !== "proxy_pass") return;
+      const hostPart = (c2.args[0] ?? "").replace(/^[a-z]+:\/\//i, "").split("/")[0];
+      if (hostPart.includes("$")) return;
+      const h = hostPart.split(":")[0];
+      for (const real of upstreams.get(h) ?? [h]) if (real) targets.push({ host: real, line: c2.line });
+    });
+    if (!targets.length) return;
+    for (const l of listens.length ? listens : [{ args: ["80"], line: d.line }]) {
+      const addr = l.args.find((a) => /^(\[?[\d.:a-f]*\]?:)?\d+$/i.test(a)) ?? "80";
+      const local = /^(127\.0\.0\.1|\[?::1\]?|localhost):/.test(addr);
+      if (local) continue;
+      const port = addr.split(":").pop();
+      entries.push({ id: `nginx:${f.name}:${port}:${d.line}`, file: f.name, line: l.line, label: `nginx:${port}`, port, tls: tls && (l.args.includes("ssl") || port === "443"), limited, targets, kind: "nginx" });
+    }
+  });
+}
+function sshModel(f) {
+  const all = parseSshd(f.text).filter((l) => !l.match);
+  const first = (k) => all.find((l) => l.key === k);
+  const pw = first("passwordauthentication");
+  const rootLogin = first("permitrootlogin");
+  const fwd = first("allowtcpforwarding");
+  const gw = first("gatewayports");
+  const tun = first("permittunnel");
+  const authLinks = [];
+  const pwWeak = !pw || /^yes$/i.test(pw.value);
+  if (pwWeak) authLinks.push({ file: f.name, line: pw?.line ?? 1, rule: "SSH002", what: "Password logins are allowed" });
+  if (rootLogin && /^yes$/i.test(rootLogin.value)) authLinks.push({ file: f.name, line: rootLogin.line, rule: "SSH001", what: "Root can log in" });
+  return {
+    file: f.name,
+    auth: authLinks,
+    authWeak: authLinks.length > 0,
+    forwardOn: !fwd || /^(yes|all|remote)$/i.test(fwd.value),
+    gateway: !!gw && /^(yes|clientspecified)$/i.test(gw.value),
+    tunnel: !!tun && /^(yes|point-to-point|ethernet)$/i.test(tun.value),
+    line: first("port")?.line ?? 1,
+    port: first("port")?.value ?? "22",
+    forwardLine: fwd?.line ?? 1
+  };
+}
+function pivotScore(s, unhardened) {
+  return Math.min(100, (s.authWeak ? 35 : 0) + (s.forwardOn ? 20 : 0) + (s.gateway ? 15 : 0) + (s.tunnel ? 15 : 0) + (unhardened ? 25 : 0));
+}
+var hostName = (h) => h.split(".")[0].toLowerCase();
+function analyzeStack(files, opts = {}) {
+  const policy = opts.policy ?? EMPTY_POLICY;
+  const base2 = opts.reports ?? files.map((f) => audit(f.name, f.text, f.kind));
+  const reports = base2.map((r, i) => applyPolicy(r, files[i].text, policy));
+  const svcs = [];
+  const ksvc = [];
+  const entries = [];
+  const roles = [];
+  const binds = [];
+  const ssh = [];
+  let netpol = false;
+  files.forEach((f, i) => {
+    const kind = reports[i]?.kind ?? f.kind ?? detect(f.name, f.text);
+    if (reports[i]?.errors.length) return;
+    if (kind === "compose" || kind === "kubernetes") {
+      const y = new Yaml(f.text);
+      if (kind === "compose") composeModel(f, y, svcs);
+      else {
+        k8sModel(f, y, svcs, ksvc, entries, roles, binds);
+        if (/^kind:\s*NetworkPolicy\b/m.test(f.text)) netpol = true;
+      }
+    } else if (kind === "nginx") nginxModel(f, entries);
+    else if (kind === "sshd") ssh.push(sshModel(f));
+  });
+  const nodes = /* @__PURE__ */ new Map();
+  const edges = [];
+  const node = (n) => nodes.set(n.id, nodes.get(n.id) ?? n);
+  const edge = (from, to, label) => {
+    if (!edges.some((e) => e.from === from && e.to === to)) edges.push({ from, to, label });
+  };
+  const findingAt = (file, rule, line) => reports.find((r) => r.name === file)?.findings.find((x) => x.rule === rule && x.line === line);
+  const link = (file, line, rule, what) => ({ file, line, rule: rule && (findingAt(file, rule, line) ? rule : void 0), what });
+  const chains = [];
+  const hostNode = () => {
+    node({ id: "host", label: "The host", type: "host", file: "", line: 0 });
+    return "host";
+  };
+  const svcNode = (s) => {
+    node({ id: s.id, label: s.name, type: s.store ? "data" : "workload", file: s.file, line: s.line });
+    return s.id;
+  };
+  for (const s of svcs) {
+    const out = s.privileged ?? s.cap;
+    if (!out || !s.mounts.length || s.root === void 0) continue;
+    const m = s.mounts[0];
+    const privRule = s.from === "compose" ? s.privileged ? "DC001" : "DC006" : s.privileged ? "K8S001" : "K8S006";
+    const mountRule = s.from === "compose" ? "DC002" : "K8S008";
+    const links = [link(s.file, out, privRule, s.privileged ? "Runs privileged" : "Has a dangerous capability"), link(s.file, m.line, mountRule, `Mounts ${m.path}`), link(s.file, s.root, s.from === "kubernetes" ? "K8S002" : void 0, "Runs as root")];
+    const id = svcNode(s);
+    chains.push({
+      id: `CH-HOST:${s.id}`,
+      kind: "host-escape",
+      title: `Host escape through ${s.name}`,
+      severity: "critical",
+      hops: [
+        { file: s.file, line: s.line, label: `${s.name} runs as root` },
+        { file: s.file, line: out, label: s.privileged ? "privileged: true removes isolation" : "a dangerous capability is added" },
+        { file: s.file, line: m.line, label: `${m.path} from the host is mounted` },
+        { file: s.file, line: m.line, label: "Full control of the host" }
+      ],
+      path: [id, hostNode()],
+      breakSets: links.map((l) => [l])
+    });
+    edge(id, "host", `mounts ${m.path}`);
+  }
+  const byName = (host) => {
+    const h = hostName(host);
+    const direct = svcs.filter((s) => s.answers.includes(h) || s.name.toLowerCase() === h);
+    const viaK8s = ksvc.filter((k) => k.name.toLowerCase() === h).flatMap((k) => svcs.filter((s) => s.from === "kubernetes" && s.ns === k.ns && Object.entries(k.selector).length > 0 && Object.entries(k.selector).every(([a, b]) => s.labels[a] === b)));
+    return [.../* @__PURE__ */ new Set([...direct, ...viaK8s])];
+  };
+  for (const e of entries) {
+    node({ id: e.id, label: e.label, type: "entry", file: e.file, line: e.line });
+    for (const t of e.targets) {
+      for (const app of byName(t.host)) {
+        edge(e.id, svcNode(app), "forwards to");
+        if (app.store) continue;
+        const stores = svcs.filter((d) => d.store && d !== app && (app.from === "compose" ? d.from === "compose" && d.nets.some((n) => app.nets.includes(n)) : d.from === "kubernetes" && d.ns === app.ns && !netpol));
+        for (const d of stores) {
+          const weakD = d.open;
+          const weakApp = app.secret;
+          if (!weakD && !weakApp) continue;
+          const breakSet = [];
+          if (weakD) breakSet.push(link(d.file, d.line, d.from === "compose" ? "DC011" : void 0, `${STORE_NAME[d.store]} ${weakD}`));
+          if (weakApp) breakSet.push(link(app.file, weakApp.line, app.from === "compose" ? "DC005" : "K8S011", `\`${weakApp.key}\` is written in the file`));
+          if (weakD && d.from === "compose") breakSet[0] = { ...breakSet[0], line: reports.find((r) => r.name === d.file)?.findings.find((x) => x.rule === "DC011" && x.message.startsWith(`\`${d.name}\``))?.line ?? d.line, rule: "DC011" };
+          const weakEdge = !e.limited || !e.tls;
+          const hops = [
+            { file: e.file, line: e.line, label: `${e.label} is open to the internet${e.limited ? "" : " with no rate limit"}${e.tls ? "" : " and no TLS"}` },
+            { file: e.file, line: t.line, label: `proxy_pass reaches ${app.name}` },
+            ...weakApp ? [{ file: app.file, line: weakApp.line, label: `${app.name} has \`${weakApp.key}\` written in its config` }] : [],
+            { file: d.file, line: d.line, label: `${d.name} (${STORE_NAME[d.store]}) is on the same network${weakD ? `, and ${weakD}` : ""}` }
+          ];
+          const dn = svcNode(d);
+          edge(svcNode(app), dn, d.from === "compose" ? "shared network" : "same namespace");
+          chains.push({
+            id: `CH-DATA:${e.id}:${app.id}:${d.id}`,
+            kind: "internet-to-data",
+            title: `Internet to ${STORE_NAME[d.store]} through ${app.name}`,
+            severity: weakEdge ? "critical" : "high",
+            hops,
+            path: [e.id, app.id, dn],
+            breakSets: [breakSet]
+          });
+        }
+      }
+    }
+  }
+  const unhardened = svcs.filter((s) => s.privileged || s.cap || s.mounts.length || s.hostNs);
+  for (const s of ssh) {
+    const score = pivotScore(s, unhardened.length > 0);
+    const id = `ssh:${s.file}`;
+    node({ id, label: `sshd:${s.port}`, type: "ssh", file: s.file, line: s.line });
+    if (!(s.authWeak && s.forwardOn && unhardened.length)) continue;
+    const u = unhardened[0];
+    const uOut = u.privileged ?? u.cap ?? u.mounts[0]?.line ?? u.hostNs ?? u.line;
+    const uRule = u.privileged ? u.from === "compose" ? "DC001" : "K8S001" : u.mounts.length ? u.from === "compose" ? "DC002" : "K8S008" : void 0;
+    const un = svcNode(u);
+    edge(id, un, "tunnel into the network");
+    edge(un, hostNode(), "container to host");
+    chains.push({
+      id: `CH-SSH:${s.file}`,
+      kind: "bastion-pivot",
+      title: "Bastion pivot through SSH",
+      severity: "critical",
+      pivot: score,
+      hops: [
+        { file: s.file, line: s.auth[0].line, label: s.auth[0].what },
+        { file: s.file, line: s.forwardLine, label: `Forwarding is allowed${s.gateway ? ", and ports are open to the network" : ""}${s.tunnel ? ", with tunnel devices" : ""}` },
+        { file: u.file, line: uOut, label: `${u.name} can be used to reach the host` }
+      ],
+      path: [id, un, "host"],
+      breakSets: [...s.auth.map((a) => [a]), [link(u.file, uOut, uRule, `${u.name} can be used to reach the host`)]]
+    });
+  }
+  const roleOf = (b) => roles.find((r) => r.kind === b.role.kind && r.name === b.role.name);
+  for (const s of svcs.filter((x) => x.from === "kubernetes")) {
+    for (const b of binds) {
+      if (!b.subjects.some((x) => x.name === s.sa && x.ns === s.ns)) continue;
+      const r = roleOf(b);
+      if (!r) continue;
+      const esc2 = r.rules.find(escalates);
+      const sens = r.rules.find(sensitive);
+      const star = r.rules.find((x) => x.verbs.includes("*") && x.resources.includes("*"));
+      const pick = esc2 ?? star ?? sens;
+      if (!pick) continue;
+      const rule = esc2 ? "K8S016" : star ? "K8S013" : "K8S017";
+      const id = svcNode(s);
+      const rn = `role:${r.name}`;
+      node({ id: rn, label: `${r.kind} ${r.name}`, type: "role", file: r.file, line: pick.line });
+      edge(id, rn, `service account ${s.sa}`);
+      chains.push({
+        id: `CH-RBAC:${s.id}:${r.name}`,
+        kind: "rbac-pivot",
+        title: `${s.name} can use ${r.name} to take over the cluster`,
+        severity: esc2 || star ? "critical" : "high",
+        hops: [
+          { file: s.file, line: s.line, label: `${s.name} runs as service account ${s.sa}` },
+          { file: b.file, line: b.line, label: `${b.name} binds it to ${r.kind} ${r.name}` },
+          { file: r.file, line: pick.line, label: esc2 ? "The role can escalate, bind or impersonate" : star ? "The role allows every action on every resource" : "The role can read secrets or open shells in pods" }
+        ],
+        path: [id, rn],
+        breakSets: [[link(r.file, pick.line, rule, "Role grants too much")]]
+      });
+    }
+  }
+  const tag = (c2) => c2.id.split(":")[0];
+  const hidden = (c2) => policy.disable.includes(tag(c2)) || policy.ignore.some((i) => i.rule === tag(c2) && (!policy.requireReason || i.reason));
+  chains.splice(0, chains.length, ...chains.filter((c2) => !hidden(c2)));
+  const { cut, broken } = minimalCut(chains, reports);
+  const all = [...reports.flatMap((r) => r.findings), ...chains.map((c2) => ({ rule: c2.id, severity: c2.severity, line: 0, message: c2.title }))];
+  return { reports, chains, nodes: [...nodes.values()], edges, cut, broken, ...stackGrade(all) };
+}
+var fixable = (reports, l) => !!l.rule && !!reports.find((r) => r.name === l.file)?.findings.find((f) => f.rule === l.rule && f.line === l.line && f.edits?.length);
+var key = (l) => `${l.file}:${l.line}:${l.rule ?? l.what}`;
+function minimalCut(chains, reports, max = 3) {
+  const fixed = /* @__PURE__ */ new Set();
+  const done = /* @__PURE__ */ new Set();
+  const cut = [];
+  const isBroken = (c2) => c2.breakSets.some((set) => set.every((l) => fixed.has(key(l))));
+  const candidates = /* @__PURE__ */ new Map();
+  for (const c2 of chains) for (const set of c2.breakSets) for (const l of set) candidates.set(key(l), l);
+  while (cut.length < max && done.size < chains.length) {
+    let best;
+    for (const l of candidates.values()) {
+      if (fixed.has(key(l))) continue;
+      fixed.add(key(l));
+      const gain = chains.filter((c2) => !done.has(c2.id) && isBroken(c2)).map((c2) => c2.id);
+      fixed.delete(key(l));
+      const sev2 = gain.reduce((s, id) => s + SEVERITY_RANK[chains.find((c2) => c2.id === id).severity], 0);
+      const score = gain.length * 100 + (fixable(reports, l) ? 10 : 0) + sev2;
+      if (gain.length && (!best || score > best.score)) best = { l, gain, score };
+    }
+    if (!best) {
+      const c2 = chains.find((x) => !done.has(x.id));
+      const set = c2?.breakSets.slice().sort((a, b) => a.length - b.length)[0];
+      const l = set?.find((x) => !fixed.has(key(x)));
+      if (!c2 || !l) break;
+      fixed.add(key(l));
+      cut.push({ link: l, fixable: fixable(reports, l), breaks: [] });
+      for (const x of chains) if (isBroken(x) && !done.has(x.id)) {
+        done.add(x.id);
+        cut[cut.length - 1].breaks.push(x.id);
+      }
+      continue;
+    }
+    fixed.add(key(best.l));
+    for (const id of best.gain) done.add(id);
+    cut.push({ link: best.l, fixable: fixable(reports, best.l), breaks: best.gain });
+  }
+  return { cut, broken: done.size };
+}
+
+// ../core/src/verify.ts
+function verifyCommands(kind, name) {
+  const f = /^[\w./@:+-]+$/.test(name) ? name : `'${name.replace(/'/g, "'\\''")}'`;
+  switch (kind) {
+    case "dockerfile":
+      return [`docker build --check -f ${f} .`];
+    case "compose":
+      return [`docker compose -f ${f} config --quiet`];
+    case "kubernetes":
+      return [`kubectl apply --dry-run=server -f ${f}`];
+    case "nginx":
+      return [`nginx -t -c ${f}`];
+    case "sshd":
+      return [`sudo sshd -t -f ${f}`, `sudo sshd -T -f ${f}`];
+  }
+}
+
+// ../core/src/report.ts
+function makeScrub(files) {
+  const hits = files.flatMap((f) => scanSecrets(f.text));
+  const values = [...new Set(hits.map((h) => h.value))].filter(Boolean).sort((a, b) => b.length - a.length);
+  const masked = new Map(hits.map((h) => [h.value, h.kind === "Private key" ? "[private key removed]" : h.masked]));
+  return (s) => {
+    let out = s;
+    for (const v of values) out = out.split(v).join(masked.get(v));
+    return out;
+  };
+}
+var ORDER = ["critical", "high", "medium", "low"];
+var esc = (s) => s.replace(/\|/g, "\\|");
+function toMarkdown(stack, files, title = "Redline audit") {
+  const scrub = makeScrub(files);
+  const L = [`# ${title}`, "", `Score ${stack.score}/100, grade ${stack.grade}. ${stack.reports.reduce((n, r) => n + r.findings.length, 0)} findings in ${stack.reports.length} files, ${stack.chains.length} attack chains.`, ""];
+  if (stack.chains.length) {
+    L.push("## Attack chains", "");
+    for (const c2 of stack.chains) {
+      L.push(`### ${c2.severity.toUpperCase()}: ${c2.title}`, "");
+      c2.hops.forEach((h, i) => L.push(`${i + 1}. ${h.label} (${h.file}:${h.line})`));
+      if (c2.pivot !== void 0) L.push("", `Pivot risk: ${c2.pivot}/100.`);
+      L.push("");
+    }
+    if (stack.cut.length) {
+      L.push("## Fix these first", "");
+      stack.cut.forEach((s, i) => L.push(`${i + 1}. ${s.link.what} (${s.link.file}:${s.link.line})${s.link.rule ? ` [${s.link.rule}]` : ""}${s.fixable ? ", Redline can apply it" : ""}`));
+      L.push("", `These ${stack.cut.length} changes break ${stack.broken} of ${stack.chains.length} chains.`, "");
+    }
+  }
+  for (const r of stack.reports) {
+    L.push(`## ${r.name}`, "", r.kind ? `${KIND_NAME[r.kind]}, score ${r.score}/100, grade ${r.grade}.` : "Not recognised as a config file.", "");
+    for (const e of r.errors) L.push(`- Could not read: ${e}`);
+    if (r.findings.length) {
+      L.push("| Line | Severity | Rule | What |", "| --- | --- | --- | --- |");
+      for (const f of [...r.findings].sort((a, b) => ORDER.indexOf(a.severity) - ORDER.indexOf(b.severity) || a.line - b.line)) L.push(`| ${f.line} | ${f.severity} | ${f.rule} | ${esc(f.message)} Fix: ${esc(RULE[f.rule]?.fix ?? "")} |`);
+      L.push("");
+    }
+    if (r.suppressed?.length) L.push(`${r.suppressed.length} findings accepted: ${r.suppressed.map((s) => `${s.rule} line ${s.line}${s.reason ? ` (${s.reason})` : ""}`).join(", ")}.`, "");
+    if (r.kind) L.push("Check a patched copy: " + verifyCommands(r.kind, r.name).map((c2) => `\`${c2}\``).join(" and "), "");
+  }
+  const refs = /* @__PURE__ */ new Map();
+  for (const r of stack.reports) for (const f of r.findings) for (const x of RULE[f.rule]?.refs ?? []) refs.set(x.label, x.url);
+  if (refs.size) {
+    L.push("## References", "");
+    for (const [label, url] of refs) L.push(`- [${label}](${url})`);
+    L.push("");
+  }
+  return scrub(L.join("\n"));
+}
+function sarifFor(stack, files, version = "1.0.0") {
+  const scrub = makeScrub(files);
+  const sarif = toSarif(stack.reports, version);
+  const run = sarif.runs[0];
+  const used = new Set(stack.chains.map((c2) => c2.kind));
+  const TITLE = { "host-escape": "Host escape chain", "internet-to-data": "Internet to data chain", "bastion-pivot": "Bastion pivot chain", "rbac-pivot": "Service account takeover chain" };
+  for (const k of used) run.tool.driver.rules.push({ id: `RL-CHAIN-${k.toUpperCase()}`, name: TITLE[k].replace(/\W+/g, ""), shortDescription: { text: TITLE[k] }, defaultConfiguration: { level: "error" }, properties: { "security-severity": "9.5", tags: ["security", "chain"] } });
+  for (const c2 of stack.chains) {
+    const loc = (h) => ({ physicalLocation: { artifactLocation: { uri: h.file.replace(/\\/g, "/").replace(/^\.\//, "") }, region: { startLine: Math.max(1, h.line) } } });
+    run.results.push({
+      ruleId: `RL-CHAIN-${c2.kind.toUpperCase()}`,
+      level: "error",
+      message: { text: `${c2.title}: ${c2.hops.map((h) => h.label).join(" > ")}` },
+      locations: [loc(c2.hops[0])],
+      relatedLocations: c2.hops.slice(1).map((h, i) => ({ id: i + 1, message: { text: h.label }, ...loc(h) })),
+      properties: { severity: c2.severity }
+    });
+  }
+  return JSON.parse(scrub(JSON.stringify(sarif)));
+}
+
 // src/cli.ts
 var HELP = `Redline: audits Dockerfiles, Docker Compose, Kubernetes, nginx and sshd configs.
 
@@ -8530,10 +9443,11 @@ Paths can be files or folders (default: the current folder). Folders are searche
 files Redline understands; node_modules, .git and build folders are skipped.
 
 Options:
-  --format <text|json|sarif>   Output format (default: text)
+  --format <text|json|sarif|markdown>   Output format (default: text)
+  --policy <file>              A .redline.yaml (default: .redline.yaml in the current folder, if any)
   --output <file>              Write the report to a file instead of the terminal
   --fail-on <severity>         Exit with code 1 if anything this severe or worse is found:
-                               low, medium, high (default), critical, or never
+                               low, medium, high (default; or the policy's failOn), critical, or never
   --fix                        Apply the safe automatic fixes to the files in place
   --diff                       Print the fixes as a patch instead of applying them
   -h, --help                   Show this help
@@ -8556,7 +9470,8 @@ function collect(p, out) {
 var color = process.stdout.isTTY && !process.env.NO_COLOR;
 var c = (code, s) => color ? `\x1B[${code}m${s}\x1B[0m` : s;
 var SEV_COLOR = { critical: "1;31", high: "31", medium: "33", low: "2" };
-function text(reports) {
+function text(stack) {
+  const reports = stack.reports;
   const lines = [];
   for (const r of reports) {
     lines.push("", `${c("1", r.name)}  ${c("2", KIND_NAME[r.kind])}  grade ${c("1", r.grade)} (${r.score}/100)`);
@@ -8567,51 +9482,73 @@ function text(reports) {
       lines.push(`        ${f.message.replace(/`/g, "")}`);
     }
   }
+  if (stack.chains.length) {
+    lines.push("", c("1", "Attack chains"));
+    for (const ch of stack.chains) {
+      lines.push(`  ${c(SEV_COLOR[ch.severity], ch.severity.padEnd(8))} ${ch.title}${ch.pivot !== void 0 ? `  pivot risk ${ch.pivot}/100` : ""}`);
+      ch.hops.forEach((h, i) => lines.push(`        ${i + 1}. ${h.label}  ${c("2", `${h.file}:${h.line}`)}`));
+    }
+    if (stack.cut.length) {
+      lines.push("", c("1", `Fix these first: ${stack.cut.length} change${stack.cut.length === 1 ? "" : "s"} break ${stack.broken} of ${stack.chains.length} chains`));
+      stack.cut.forEach((s, i) => lines.push(`  ${i + 1}. ${s.link.what}  ${c("2", `${s.link.file}:${s.link.line}`)}${s.fixable ? c("36", "  [fixable]") : ""}`));
+    }
+  }
+  const hidden = reports.reduce((n, r) => n + (r.suppressed?.length ?? 0), 0);
   const all = reports.flatMap((r) => r.findings);
   const count = (s) => all.filter((f) => f.severity === s).length;
-  lines.push("", `${reports.length} file${reports.length === 1 ? "" : "s"}, ${all.length} finding${all.length === 1 ? "" : "s"}: ${count("critical")} critical, ${count("high")} high, ${count("medium")} medium, ${count("low")} low. ${all.filter((f) => f.edits?.length).length} can be fixed with --fix.`);
+  lines.push("", `${reports.length} file${reports.length === 1 ? "" : "s"}, ${all.length} finding${all.length === 1 ? "" : "s"}: ${count("critical")} critical, ${count("high")} high, ${count("medium")} medium, ${count("low")} low. ${all.filter((f) => f.edits?.length).length} can be fixed with --fix.${hidden ? ` ${hidden} accepted by the policy or an inline ignore.` : ""}`);
   return lines.join("\n") + "\n";
 }
 function main(argv = process.argv.slice(2)) {
   const { values, positionals } = (0, import_node_util.parseArgs)({
     args: argv,
     allowPositionals: true,
-    options: { format: { type: "string", default: "text" }, output: { type: "string" }, "fail-on": { type: "string", default: "high" }, fix: { type: "boolean" }, diff: { type: "boolean" }, help: { type: "boolean", short: "h" } }
+    options: { format: { type: "string", default: "text" }, output: { type: "string" }, policy: { type: "string" }, "fail-on": { type: "string" }, fix: { type: "boolean" }, diff: { type: "boolean" }, help: { type: "boolean", short: "h" } }
   });
   if (values.help) {
     process.stdout.write(HELP);
     return 0;
   }
-  const failOn = values["fail-on"];
+  let policy = EMPTY_POLICY;
+  const policyPath = values.policy ?? ((0, import_node_fs.existsSync)(".redline.yaml") ? ".redline.yaml" : void 0);
+  if (policyPath) {
+    const parsed = parsePolicy((0, import_node_fs.readFileSync)(policyPath, "utf8"));
+    if (parsed.errors.length) throw new Error(`${policyPath}: ${parsed.errors.join(" ")}`);
+    policy = parsed.policy;
+  }
+  const failOn = values["fail-on"] ?? policy.failOn ?? "high";
   if (!["low", "medium", "high", "critical", "never"].includes(failOn)) throw new Error(`--fail-on must be low, medium, high, critical or never, not "${failOn}".`);
-  if (!["text", "json", "sarif"].includes(values.format)) throw new Error(`--format must be text, json or sarif, not "${values.format}".`);
+  if (!["text", "json", "sarif", "markdown"].includes(values.format)) throw new Error(`--format must be text, json, sarif or markdown, not "${values.format}".`);
   if (values.fix && values.diff) throw new Error("Use --fix or --diff, not both.");
   const files = [];
   for (const p of positionals.length ? positionals : ["."]) collect(p, files);
-  const reports = [];
+  const stackFiles = [];
   const patches = [];
   for (const f of files) {
     const body = (0, import_node_fs.readFileSync)(f, "utf8");
     const name = import_node_path.default.relative(process.cwd(), f) || f;
     if (!detect(name, body)) continue;
-    let r = audit(name, body);
+    let text2 = body;
     if (values.fix || values.diff) {
-      const fx = fix(name, body);
+      const live = analyzeStack([{ name, text: body }], { policy }).reports[0];
+      const fx = live.suppressed?.length ? { text: applyEdits(body, live.findings.filter((x) => x.edits?.length)).text } : fix(name, body);
       if (fx.text !== body) {
         if (values.diff) patches.push(unifiedDiff(name, body, fx.text));
         else {
           (0, import_node_fs.writeFileSync)(f, fx.text);
-          r = fx.report;
+          text2 = fx.text;
         }
       }
     }
-    reports.push(r);
+    stackFiles.push({ name, text: text2 });
   }
-  const out = values.diff ? patches.join("") : values.format === "json" ? JSON.stringify(reports.map(({ name, kind, grade: grade2, score, errors, findings }) => ({ name, kind, grade: grade2, score, errors, findings: findings.map(({ edits, ...f }) => ({ ...f, title: RULE[f.rule].title, fixable: !!edits?.length })) })), null, 2) + "\n" : values.format === "sarif" ? JSON.stringify(toSarif(reports), null, 2) + "\n" : text(reports);
+  const stack = analyzeStack(stackFiles, { policy });
+  const reports = stack.reports;
+  const out = values.diff ? patches.join("") : values.format === "json" ? JSON.stringify({ score: stack.score, grade: stack.grade, files: reports.map(({ name, kind, grade: grade2, score, errors, findings, suppressed }) => ({ name, kind, grade: grade2, score, errors, accepted: suppressed ?? [], findings: findings.map(({ edits, ...f }) => ({ ...f, title: RULE[f.rule].title, fixable: !!edits?.length })) })), chains: stack.chains.map(({ breakSets: _b, ...ch }) => ch), fixFirst: stack.cut }, null, 2) + "\n" : values.format === "sarif" ? JSON.stringify(sarifFor(stack, stackFiles), null, 2) + "\n" : values.format === "markdown" ? toMarkdown(stack, stackFiles) : text(stack);
   if (values.output) (0, import_node_fs.writeFileSync)(values.output, out);
   else process.stdout.write(out);
   if (failOn === "never") return 0;
-  const worst = Math.max(0, ...reports.flatMap((r) => r.findings.map((f) => SEVERITY_RANK[f.severity])));
+  const worst = Math.max(0, ...reports.flatMap((r) => r.findings.map((f) => SEVERITY_RANK[f.severity])), ...stack.chains.map((ch) => SEVERITY_RANK[ch.severity]));
   return worst >= SEVERITY_RANK[failOn] || reports.some((r) => r.errors.length) ? 1 : 0;
 }
 try {

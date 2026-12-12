@@ -122,6 +122,15 @@ export function removeFile(id: string) {
 export const SEV_CLASS: Record<Severity, string> = { critical: "sq-crit", high: "sq-high", medium: "sq-med", low: "sq-low" };
 export const SEV_COLOR: Record<Severity, string> = { critical: "var(--crit)", high: "var(--high)", medium: "var(--med)", low: "var(--low)" };
 
+export function downloadBytes(name: string, bytes: Uint8Array) {
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/octet-stream" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function download(name: string, text: string) {
   // octet-stream, so the browser keeps the exact name instead of adding ".txt".
   const url = URL.createObjectURL(new Blob([text], { type: "application/octet-stream" }));

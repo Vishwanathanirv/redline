@@ -1,6 +1,6 @@
 # Redline
 
-Security review for the config files that decide how safe a server is: Dockerfiles, Compose, Kubernetes manifests, nginx and sshd configs. Each problem is marked on its line with why it matters and how to fix it, plus a grade from A to F. For 37 of its 60 rules it writes the fix too.
+Security review for the config files that decide how safe a server is: Dockerfiles, Compose, Kubernetes manifests, nginx and sshd configs. Each problem is marked on its line with why it matters and how to fix it, plus a grade from A to F. For 38 of its 70 rules it writes the fix too.
 
 Live: https://redline-config-auditor.vercel.app (runs in the browser, nothing uploaded)
 
@@ -9,9 +9,12 @@ Live: https://redline-config-auditor.vercel.app (runs in the browser, nothing up
 - Reads Dockerfiles, Compose, Kubernetes manifests, nginx and sshd configs
 - Marks each problem on its line with severity, why it matters and how to fix it
 - Gives the config a grade from A to F, updating as you type
-- Writes the fix for 37 of its 60 rules, as a patch or in place
+- Writes the fix for 38 of its 70 rules, as a patch or in place
 - Runs in the browser, on the command line, as a GitHub Action that comments on pull requests, and as an API
-- Writes SARIF for code scanning
+- Writes SARIF for code scanning, a Markdown report, a CSV and a zip of the fixed files; credentials are masked in all of them
+- Reads the files together: an open nginx server that reaches an app that reaches a database with no password, a container that gives up the host, a weak SSH login beside it, a service account that can escalate. Each is a chain with its hops, and the few fixes that break the most chains come first
+- Finds credentials by shape and by randomness
+- Takes a `.redline.yaml` and inline `# redline-ignore: RULE reason="..."`
 
 ## Run
 

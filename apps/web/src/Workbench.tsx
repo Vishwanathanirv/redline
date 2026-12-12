@@ -6,6 +6,7 @@ import { addFile, download, findFile, lastSaveFailed, MAX_FILE, removeFile, rese
 import { isBinary } from "./shape";
 import { Bench } from "./pages/Bench";
 import { Rulebook } from "./pages/Rulebook";
+import { StackView } from "./pages/Stack";
 import { UseIt } from "./pages/UseIt";
 
 /*
@@ -19,7 +20,7 @@ const LH = 24;
 /** Above this size the file is shown without syntax colours, so typing stays responsive. */
 const HIGHLIGHT_LIMIT = 200_000;
 const PAD = 16;
-const VIEWS = { "/rules": "Rules", "/bench": "Benchmark", "/use": "CLI, Action, API" } as const;
+const VIEWS = { "/stack": "Attack paths", "/rules": "Rules", "/bench": "Benchmark", "/use": "CLI, Action, API" } as const;
 type ViewPath = keyof typeof VIEWS;
 
 function Code({ text }: { text: string }) {
@@ -735,7 +736,7 @@ export function Workbench() {
 
         <main id="main" className="surface relative overflow-hidden">
           {view ? (
-            <div className="doc">{view === "/rules" ? <Rulebook /> : view === "/bench" ? <Bench /> : <UseIt />}</div>
+            <div className="doc">{view === "/stack" ? <StackView workspace={files} save={saveText} jump={jumpTo} /> : view === "/rules" ? <Rulebook /> : view === "/bench" ? <Bench /> : <UseIt />}</div>
           ) : active && report ? (
             <>
               {/* Summary: what the file is, what was found, the grade. */}
