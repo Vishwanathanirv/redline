@@ -1,5 +1,5 @@
 import { RULE } from "./audit";
-import { scanSecrets, type SecretHit } from "./secrets";
+import { scanSecrets, type SecretHit } from "./credscan";
 import type { StackFile, StackReport } from "./stack";
 import { toSarif } from "./sarif";
 import { verifyCommands } from "./verify";

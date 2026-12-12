@@ -1,5 +1,5 @@
 import type { Node, Pair, YAMLMap } from "yaml";
-import { scanSecrets } from "./secrets";
+import { scanSecrets } from "./credscan";
 import { parseNginx, walk, type Directive } from "./nginx";
 import { parseSshd } from "./sshd";
 import type { Edit, Finding, Kind, Rule } from "./types";

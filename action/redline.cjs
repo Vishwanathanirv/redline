@@ -7937,7 +7937,7 @@ function checkKubernetes(y) {
   return out;
 }
 
-// ../core/src/secrets.ts
+// ../core/src/credscan.ts
 function entropy(s) {
   if (!s) return 0;
   const n = /* @__PURE__ */ new Map();
